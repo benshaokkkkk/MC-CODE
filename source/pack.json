@@ -1,6 +1,6 @@
 {
   "name": "重生之搞机之王",
-  "versionId": "1.4.0",
+  "versionId": "1.4.1",
   "game": "minecraft",
   "dependencies": {
     "minecraft": "1.21.1",
@@ -11,7 +11,7 @@
   "modrinthMods": 49,
   "curseforgeMods": 6,
   "bundledMods": 0,
-  "artifact": "chongsheng-gaoji-zhiwang-1.4.0.mrpack",
+  "artifact": "chongsheng-gaoji-zhiwang-1.4.1.mrpack",
   "resourcepacks": [],
   "githubMods": 1
 }

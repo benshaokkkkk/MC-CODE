@@ -41,6 +41,11 @@ pack.json            整合包元数据（版本、加载器、材质包清单�
 - Complementary Reimagined r5.10 光影 zip 本体（`shaderpacks/` 内仅保留设置存根，光影请自行下载放入）
 - 原版客户端 jar（启动器自动下载）
 
+## 本版说明（1.4.1）
+- 整合包版本升级至 1.4.1 正式版
+- 补全 FTB 任务系统新手引导任务线（工作台制作、石器开采、言出法随 Numen AI 同伴互动、机械动力安山合金）与中文本地化
+- 完善初期任务指引与新手资源过渡奖励
+
 ## 本版说明（1.4.0）
 
 - 56 个模组全部走下载源（49 个 Modrinth + 6 个 CurseForge 直链 + 1 个 GitHub Releases 直链），`bundledMods` 为 0
