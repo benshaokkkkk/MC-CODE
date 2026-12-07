@@ -1,0 +1,59 @@
+name: Build & Release Modpack
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '打包：')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build .mrpack and server.zip
+        run: node scripts/build-release.mjs
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: modpack-release-assets
+          path: |
+            dist/*.mrpack
+            dist/*-server.zip
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "JSON.parse(require('fs').readFileSync('source/pack.json','utf8')).versionId")
+          TAG="v${VERSION}"
+          TITLE="重生之搞机之王 ${TAG} 正式版"
+          MRPACK="dist/chongsheng-gaoji-zhiwang-${VERSION}.mrpack"
+          SERVER_ZIP="dist/chongsheng-gaoji-zhiwang-${VERSION}-server.zip"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release edit "${TAG}" --title "${TITLE}" --notes-file dist/release-notes.md --prerelease=false
+            gh release upload "${TAG}" "${MRPACK}" "${SERVER_ZIP}" --clobber
+          else
+            gh release create "${TAG}" "${MRPACK}" "${SERVER_ZIP}" \
+              --title "${TITLE}" \
+              --notes-file dist/release-notes.md \
+              --target "${GITHUB_SHA}"
+          fi
