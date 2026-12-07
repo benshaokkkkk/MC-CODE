@@ -13,7 +13,7 @@ kubejs/              KubeJS 脚本与资源
   startup_scripts/   启动脚本
 shaderpacks/         光影设置存根（光影 zip 本体不随包分发）
 options.txt          游戏内设置
-mods.manifest.json   模组清单（52 个，含 SHA1 / 下载地址）
+mods.manifest.json   模组清单（56 个，含 SHA1 / 下载地址）
 pack.json            整合包元数据（版本、加载器、材质包清单）
 ```
 
@@ -41,7 +41,15 @@ pack.json            整合包元数据（版本、加载器、材质包清单�
 - Complementary Reimagined r5.10 光影 zip 本体（`shaderpacks/` 内仅保留设置存根，光影请自行下载放入）
 - 原版客户端 jar（启动器自动下载）
 
-## 本版说明（1.3.1）
+## 本版说明（1.4.0）
+
+- 56 个模组全部走下载源（49 个 Modrinth + 6 个 CurseForge 直链 + 1 个 GitHub Releases 直链）， 为 0
+- 在 1.3.1 基础上新增 4 个模组：言出法随 Numen ()、补种农作物 Replanting Crops ()、Collective ()、湿耕地 Wet Farmland ()
+- 服务器版（Release 附件 ）：剔除 9 个纯客户端模组，共 47 个服务端模组，预装 NeoForge 21.1.268
+- KubeJS 网页服务保持关闭（，auth 已清空）
+- 材质包引用清空（），光影 zip 不随包分发
+
+## 1.3.1 说明
 
 - 52 个模组全部走下载源（46 个 Modrinth + 6 个 CurseForge 直链），`bundledMods` 为 0
 - 以 1.3.0 为基础卸载 2 个内容型模组：机械动力：筛子（CreateSifter）、机械动力：物品附加（Create Stuff & Additions），玩法与 YP 1.3.0 完全一致
