@@ -16,9 +16,9 @@
 
 ## 下载安装
 
-在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.1.mrpack`（或测试版 `…-1.3.0-yp.mrpack`），**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
+在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.0.mrpack`（或测试版 `…-1.3.0-yp.mrpack`），**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
 
-**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.4.1-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 47 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
+**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.4.0-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 47 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
 
 首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。6 个模组（FTB Library、FTB Ultimine 连锁破坏、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
 
@@ -41,11 +41,6 @@
 - 56 个模组：机械动力本体及 13 个附属、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
 - Complementary Reimagined r5.10 光影设置已含，光影 zip 本体不随包分发（需自行下载放入 `shaderpacks/`）
 - KubeJS 网页服务保持关闭（安全加固）
-
-## 1.4.1 更新说明
-- **任务系统**：完善 FTB Quests 新手起程任务链（工作台合成、石器开采、言出法随 Numen AI 同伴互动、机械动力安山合金起步），配齐中文本地化
-- **生存引导**：优化开局物资过渡与照明支持，降低新手摸索门槛
-- **同步发版**：客户端与服务器版双端发布，支持 Java 21 一键开服与 PCL2/HMCL 快速导入
 
 ## 1.4.0 更新说明
 
