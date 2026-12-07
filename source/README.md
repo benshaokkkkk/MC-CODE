@@ -25,7 +25,7 @@ pack.json            整合包元数据（版本、加载器、材质包清单�
 | `file` | 安装后路径，如 `mods/xxx.jar` |
 | `originalName` | 清理后的原始文件名（不含中文前缀） |
 | `sha1` / `size` | 文件校验值 |
-| `source` | `modrinth` / `curseforge`（安装时自动下载）或 `bundled`（打进 overrides） |
+| `source` | `modrinth` / `curseforge` / `github`（安装时自动下载）或 `bundled`（打进 overrides） |
 | `project` / `version` / `url` | Modrinth 项目 ID、版本号、直链（CurseForge 条目 `project` / `version` 留空） |
 
 ## 重新打包成 mrpack
@@ -43,12 +43,11 @@ pack.json            整合包元数据（版本、加载器、材质包清单�
 
 ## 本版说明（1.4.0）
 
-- 56 个模组全部走下载源（49 个 Modrinth + 6 个 CurseForge 直链 + 1 个 GitHub Releases 直链）， 为 0
-- 在 1.3.1 基础上新增 4 个模组：言出法随 Numen ()、补种农作物 Replanting Crops ()、Collective ()、湿耕地 Wet Farmland ()
-- 服务器版（Release 附件 ）：剔除 9 个纯客户端模组，共 47 个服务端模组，预装 NeoForge 21.1.268
-- KubeJS 网页服务保持关闭（，auth 已清空）
-- 材质包引用清空（），光影 zip 不随包分发
-
+- 56 个模组全部走下载源（49 个 Modrinth + 6 个 CurseForge 直链 + 1 个 GitHub Releases 直链），`bundledMods` 为 0
+- 在 1.3.1 基础上新增 4 个模组：言出法随 Numen (`0.1.4.1`)、补种农作物 Replanting Crops (`5.7`)、Collective (`8.88`)、湿耕地 Wet Farmland (`1.0.0`)
+- 服务器版（Release 附件 `…-1.4.0-server.zip`）：剔除 9 个纯客户端模组，共 47 个服务端模组，预装 NeoForge 21.1.268
+- KubeJS 网页服务保持关闭（`enabled: false`，auth 已清空）
+- 材质包引用清空（`resourcePacks: [""]`），光影 zip 不随包分发
 ## 1.3.1 说明
 
 - 52 个模组全部走下载源（46 个 Modrinth + 6 个 CurseForge 直链），`bundledMods` 为 0
