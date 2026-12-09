@@ -7,6 +7,10 @@ on:
         description: '仅固化模组版本号，不打包发版（填 true 启用）'
         type: string
         default: 'false'
+      audit_i18n:
+        description: '仅审计汉化覆盖率，不打包发版（填 true 启用）'
+        type: string
+        default: 'false'
   push:
     branches:
       - main
@@ -16,7 +20,7 @@ permissions:
 
 jobs:
   build-release:
-    if: github.event_name == 'workflow_dispatch' && inputs.pin_versions != 'true' || github.event_name == 'push' && startsWith(github.event.head_commit.message, '打包：')
+    if: github.event_name == 'workflow_dispatch' && inputs.pin_versions != 'true' && inputs.audit_i18n != 'true' || github.event_name == 'push' && startsWith(github.event.head_commit.message, '打包：')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -92,3 +96,39 @@ jobs:
           git add source/mods.manifest.json
           git commit -m "固化：将 1.4.1 新增模组的版本号写入 manifest"
           git push origin HEAD:main
+
+  # 审计汉化覆盖率：下载模组 jar，比对 en_us 与本地补丁
+  audit-i18n:
+    if: github.event_name == 'workflow_dispatch' && inputs.audit_i18n == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Audit i18n coverage
+        run: node scripts/audit-i18n.mjs
+
+      - name: Commit report if changed
+        run: |
+          if git diff --quiet -- i18n-audit.md; then
+            echo "报告无变化"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add i18n-audit.md
+            git commit -m "审计：更新汉化覆盖率报告"
+            git push origin HEAD:main
+          fi
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: i18n-audit
+          path: i18n-audit.md
