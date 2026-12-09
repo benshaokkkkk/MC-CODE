@@ -7,6 +7,7 @@
 ```
 config/              模组配置（运行时生成，可改）
 kubejs/              KubeJS 脚本与资源
+  assets/            资源包（按命名空间放语言/贴图，优先级高于模组）
   client_scripts/    客户端脚本
   server_scripts/    服务端脚本
   startup_scripts/   启动脚本
@@ -14,6 +15,19 @@ options.txt          游戏内设置
 mods.manifest.json   模组清单（41 个，含 SHA1 / 下载地址）
 pack.json            整合包元数据（版本、加载器、材质包清单）
 ```
+
+## KubeJS 汉化补丁
+
+KubeJS 会把 `kubejs/assets/<命名空间>/lang/zh_cn.json` 作为高优先级资源包注入，
+**与模组自带语言文件按 key 合并**，因此只需放模组缺失的条目：
+
+| 文件 | 补充条目 | 说明 |
+|---|---|---|
+| `kubejs/assets/xaerominimap/lang/zh_cn.json` | 128 | Xaero 的小地图缺失条目 |
+| `kubejs/assets/xaerolib/lang/zh_cn.json` | 36 | XaeroLib 共用条目（配置档/服务器强制值/搜索） |
+
+Xaero 的世界地图在 1.21 语言文件中已是全量中文，无需补丁。来源、复核与更新流程见
+[`kubejs/assets/README-xaero.md`](kubejs/assets/README-xaero.md)。
 
 ## mods.manifest.json
 
