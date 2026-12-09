@@ -55,13 +55,28 @@ async function resolveModrinth(mod) {
   );
   if (!res.ok) throw new Error(`Modrinth API HTTP ${res.status} for ${project}`);
   const versions = await res.json();
+  if (!versions.length) {
+    throw new Error(`${project} 在 1.21.1 + NeoForge 下没有任何版本`);
+  }
 
-  const match =
-    versions.find((v) => v.version_number === mod.version) ||
-    versions.find((v) => v.files.some((f) => f.filename === mod.originalName)) ||
-    versions.find((v) => v.version_type === 'release');
-
-  if (!match) throw new Error(`Modrinth 上找不到 ${project} 的可用版本`);
+  // version 留空 = 取该版本线最新 release；否则按版本号精确匹配
+  let match;
+  if (!mod.version) {
+    match =
+      versions.find((v) => v.version_type === 'release') ||
+      versions.find((v) => v.featured) ||
+      versions[0];
+  } else {
+    match =
+      versions.find((v) => v.version_number === mod.version) ||
+      versions.find((v) => v.files.some((f) => f.filename === mod.originalName));
+  }
+  if (!match) {
+    const avail = versions.map((v) => v.version_number).join(', ');
+    throw new Error(
+      `${project} 找不到版本 "${mod.version}"，可用版本: ${avail}`
+    );
+  }
 
   const file =
     match.files.find((f) => f.primary) ||
@@ -69,10 +84,15 @@ async function resolveModrinth(mod) {
     match.files[0];
 
   console.log(
-    `[resolve] ${mod.originalName} -> ${match.version_number} (${file.filename})`
+    `[resolve] ${project} -> ${match.version_number} / ${file.filename}`
   );
   return {
     ...mod,
+    // 清单中登记的原始文件名（用于客户端模组判定等逻辑），保持不被覆盖
+    manifestName: mod.originalName,
+    // 真实文件名可能与清单里写的不一致，以 Modrinth 为准
+    originalName: file.filename,
+    file: `mods/${file.filename}`,
     version: match.version_number,
     url: file.url,
     sha1: (file.hashes && file.hashes.sha1 ? file.hashes.sha1 : '').toLowerCase(),
@@ -240,7 +260,7 @@ async function main() {
   ensureDir(serverModsDir);
   let serverModCount = 0;
   for (const item of downloaded) {
-    if (CLIENT_ONLY_RE.test(item.mod.originalName)) continue;
+    if (CLIENT_ONLY_RE.test(item.mod.manifestName || item.mod.originalName)) continue;
     fs.copyFileSync(item.filePath, path.join(serverModsDir, item.mod.originalName));
     serverModCount++;
   }

@@ -626,7 +626,7 @@
       "size": 0,
       "source": "modrinth",
       "project": "R2OftAxM",
-      "version": "1.21.1-1.3.4",
+      "version": "",
       "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/farmersdelight-1.21.1-1.3.4.jar",
       "slug": "farmers-delight"
     },
@@ -638,7 +638,7 @@
       "size": 0,
       "source": "modrinth",
       "project": "v17FatAc",
-      "version": "1.6.0-neoforge+mc1.21.1",
+      "version": "",
       "url": "https://cdn.modrinth.com/data/v17FatAc/versions/g8w0b2ly/kaleidoscopecookery-1.6.0-neoforge%2Bmc1.21.1.jar",
       "slug": "kaleidoscope-cookery"
     },
@@ -650,7 +650,7 @@
       "size": 0,
       "source": "modrinth",
       "project": "r9RZvhiJ",
-      "version": "1.2.0-neoforge+mc1.21.1",
+      "version": "",
       "url": "https://cdn.modrinth.com/data/r9RZvhiJ/versions/W9ILsQt7/kaleidoscopetavern-1.2.0-neoforge%2Bmc1.21.1.jar",
       "slug": "kaleidoscopetavern"
     },
@@ -662,7 +662,7 @@
       "size": 0,
       "source": "modrinth",
       "project": "7KEJ7Rz9",
-      "version": "1.0.2",
+      "version": "",
       "url": "",
       "slug": "kaleidoscopecookery-automation"
     },
@@ -674,20 +674,20 @@
       "size": 0,
       "source": "modrinth",
       "project": "ZjAeukl9",
-      "version": "1.1.7",
+      "version": "",
       "url": "https://cdn.modrinth.com/data/ZjAeukl9/versions/Is8dG5Wf/creategearsandtavern-1.1.7.jar",
       "slug": "create-gears-and-tavern"
     },
     {
       "name": "苦力怕烟花",
-      "file": "mods/creeper-firework-2.2.0.jar",
-      "originalName": "creeper-firework-2.2.0.jar",
-      "sha1": "",
+      "file": "mods/CreeperFirework-neoforge-2.2.0.jar",
+      "originalName": "CreeperFirework-neoforge-2.2.0.jar",
+      "sha1": "083d5b56712427691999b798d2749a59a4ff0918",
       "size": 0,
       "source": "modrinth",
       "project": "owUiXPam",
       "version": "2.2.0",
-      "url": "",
+      "url": "https://cdn.modrinth.com/data/owUiXPam/versions/OwxZJkGR/CreeperFirework-neoforge-2.2.0.jar",
       "slug": "creeper-firework"
     }
   ]
