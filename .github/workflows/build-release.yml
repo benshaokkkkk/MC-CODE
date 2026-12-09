@@ -117,6 +117,7 @@ jobs:
 
       - name: Commit report if changed
         run: |
+          git add -N i18n-audit.md 2>/dev/null || true
           if git diff --quiet -- i18n-audit.md; then
             echo "报告无变化"
           else
