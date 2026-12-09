@@ -33,6 +33,66 @@ function hashFile(filePath, algo) {
   return crypto.createHash(algo).update(fs.readFileSync(filePath)).digest('hex');
 }
 
+// ---------------------------------------------------------------------------
+// Modrinth 版本解析：清单里的 sha1 / size / url 可以留空（或在 slug 指向的
+// 项目里按 version 自动定位），打包时统一从 Modrinth API 解析并回填，
+// 避免手写 download URL 出错（尤其是带 "+" 的文件名）。
+// ---------------------------------------------------------------------------
+async function resolveModrinth(mod) {
+  const needs = !mod.url || !mod.sha1 || !mod.size;
+  if (!needs) return mod;
+
+  const project = mod.project || mod.slug;
+  if (!project) {
+    throw new Error(`mod ${mod.originalName} 缺少 project/slug，无法自动解析`);
+  }
+
+  const res = await fetch(
+    `https://api.modrinth.com/v2/project/${encodeURIComponent(project)}/version` +
+      `?game_versions=${encodeURIComponent('["1.21.1"]')}` +
+      `&loaders=${encodeURIComponent('["neoforge"]')}`,
+    { headers: { 'User-Agent': 'MC-CODE-PackBuilder/1.0 (modpack build)' } }
+  );
+  if (!res.ok) throw new Error(`Modrinth API HTTP ${res.status} for ${project}`);
+  const versions = await res.json();
+
+  const match =
+    versions.find((v) => v.version_number === mod.version) ||
+    versions.find((v) => v.files.some((f) => f.filename === mod.originalName)) ||
+    versions.find((v) => v.version_type === 'release');
+
+  if (!match) throw new Error(`Modrinth 上找不到 ${project} 的可用版本`);
+
+  const file =
+    match.files.find((f) => f.primary) ||
+    match.files.find((f) => f.filename === mod.originalName) ||
+    match.files[0];
+
+  console.log(
+    `[resolve] ${mod.originalName} -> ${match.version_number} (${file.filename})`
+  );
+  return {
+    ...mod,
+    version: match.version_number,
+    url: file.url,
+    sha1: (file.hashes && file.hashes.sha1 ? file.hashes.sha1 : '').toLowerCase(),
+    size: file.size,
+  };
+}
+
+async function resolveAllMods(mods) {
+  const out = new Array(mods.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < mods.length) {
+      const i = cursor++;
+      out[i] = mods[i].source === 'modrinth' ? await resolveModrinth(mods[i]) : mods[i];
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, () => worker()));
+  return out;
+}
+
 async function downloadMod(mod) {
   const outPath = path.join(MODS_CACHE, mod.originalName);
   if (fs.existsSync(outPath) && hashFile(outPath, 'sha1') === mod.sha1.toLowerCase()) {
@@ -107,6 +167,7 @@ async function main() {
 
   console.log(`Building ${pack.name} v${version} (MC ${mcVer}, NeoForge ${nfVer}, ${manifest.mods.length} mods)...`);
 
+  manifest.mods = await resolveAllMods(manifest.mods);
   const downloaded = await downloadAllMods(manifest.mods);
 
   // 1. Build .mrpack

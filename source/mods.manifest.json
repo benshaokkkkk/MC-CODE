@@ -617,6 +617,78 @@
       "project": "NcUtCpym",
       "version": "neoforge-1.21.1-1.47.0",
       "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/SnQ4SoDe/xaeroworldmap-neoforge-1.21.1-1.47.0.jar"
+    },
+    {
+      "name": "农夫乐事",
+      "file": "mods/farmersdelight-1.21.1-1.3.4.jar",
+      "originalName": "farmersdelight-1.21.1-1.3.4.jar",
+      "sha1": "",
+      "size": 0,
+      "source": "modrinth",
+      "project": "R2OftAxM",
+      "version": "1.21.1-1.3.4",
+      "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/farmersdelight-1.21.1-1.3.4.jar",
+      "slug": "farmers-delight"
+    },
+    {
+      "name": "森罗物语：厨房",
+      "file": "mods/kaleidoscopecookery-1.6.0-neoforge+mc1.21.1.jar",
+      "originalName": "kaleidoscopecookery-1.6.0-neoforge+mc1.21.1.jar",
+      "sha1": "",
+      "size": 0,
+      "source": "modrinth",
+      "project": "v17FatAc",
+      "version": "1.6.0-neoforge+mc1.21.1",
+      "url": "https://cdn.modrinth.com/data/v17FatAc/versions/g8w0b2ly/kaleidoscopecookery-1.6.0-neoforge%2Bmc1.21.1.jar",
+      "slug": "kaleidoscope-cookery"
+    },
+    {
+      "name": "森罗物语：酒馆",
+      "file": "mods/kaleidoscopetavern-1.2.0-neoforge+mc1.21.1.jar",
+      "originalName": "kaleidoscopetavern-1.2.0-neoforge+mc1.21.1.jar",
+      "sha1": "",
+      "size": 0,
+      "source": "modrinth",
+      "project": "r9RZvhiJ",
+      "version": "1.2.0-neoforge+mc1.21.1",
+      "url": "https://cdn.modrinth.com/data/r9RZvhiJ/versions/W9ILsQt7/kaleidoscopetavern-1.2.0-neoforge%2Bmc1.21.1.jar",
+      "slug": "kaleidoscopetavern"
+    },
+    {
+      "name": "森罗物语：厨房自动化",
+      "file": "mods/kaleidoscopecookery_automation-1.0.2-1.21.1.jar",
+      "originalName": "kaleidoscopecookery_automation-1.0.2-1.21.1.jar",
+      "sha1": "",
+      "size": 0,
+      "source": "modrinth",
+      "project": "7KEJ7Rz9",
+      "version": "1.0.2",
+      "url": "",
+      "slug": "kaleidoscopecookery-automation"
+    },
+    {
+      "name": "机械动力：齿轮与酒馆",
+      "file": "mods/creategearsandtavern-1.1.7.jar",
+      "originalName": "creategearsandtavern-1.1.7.jar",
+      "sha1": "",
+      "size": 0,
+      "source": "modrinth",
+      "project": "ZjAeukl9",
+      "version": "1.1.7",
+      "url": "https://cdn.modrinth.com/data/ZjAeukl9/versions/Is8dG5Wf/creategearsandtavern-1.1.7.jar",
+      "slug": "create-gears-and-tavern"
+    },
+    {
+      "name": "苦力怕烟花",
+      "file": "mods/creeper-firework-2.2.0.jar",
+      "originalName": "creeper-firework-2.2.0.jar",
+      "sha1": "",
+      "size": 0,
+      "source": "modrinth",
+      "project": "owUiXPam",
+      "version": "2.2.0",
+      "url": "",
+      "slug": "creeper-firework"
     }
   ]
 }

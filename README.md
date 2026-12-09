@@ -10,15 +10,15 @@
 
 **Minecraft 1.21.1 · NeoForge 21.1.268 · 以 Create 6.0.10 为核心**
 
-**56 个模组 · 机械动力及 13 个附属 · Tectonic 新地形 · FTB 任务系统 · 言出法随 AI 同伴**
+**62 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · 言出法随 AI 同伴**
 
 </div>
 
 ## 下载安装
 
-在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.0.mrpack`（或测试版 `…-1.3.0-yp.mrpack`），**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
+在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.1.mrpack`（或测试版 `…-1.3.0-yp.mrpack`），**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
 
-**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.4.0-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 47 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
+**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.4.1-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 47 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
 
 首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。6 个模组（FTB Library、FTB Ultimine 连锁破坏、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
 
@@ -31,16 +31,32 @@
 - `options.txt` — 游戏设置
 - `PCL/` — PCL 启动器实例元数据
 - `shaderpacks/` — 光影设置存根（光影 zip 不随包分发）
-- `mods.manifest.json` — 56 个模组的清单、校验值与下载地址
+- `mods.manifest.json` — 62 个模组的清单、校验值与下载地址
 - `pack.json` — 版本、加载器、包图标
 
 重新打包方法见 [`source/README.md`](source/README.md)。
 
 ## 内容
 
-- 56 个模组：机械动力本体及 13 个附属、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
+- 62 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
 - Complementary Reimagined r5.10 光影设置已含，光影 zip 本体不随包分发（需自行下载放入 `shaderpacks/`）
 - KubeJS 网页服务保持关闭（安全加固）
+
+## 1.4.1 更新说明
+
+- 新增 6 个模组（NeoForge 1.21.1，客户端与服务端双端可用）：
+  - **农夫乐事 Farmer's Delight (`1.21.1-1.3.4`)**：经典田园烹饪与农作扩展，锅具 / 砧板 / 丰富食材
+  - **森罗物语：厨房 Kaleidoscope Cookery (`1.6.0`)**：沉浸式烹饪，炒锅、汤锅、蒸笼、茶壶与菜品品质系统
+  - **森罗物语：酒馆 Kaleidoscope Tavern (`1.2.0`)**：葡萄藤架、压榨桶、橡木桶陈酿与调酒摇壶
+  - **森罗物语：厨房自动化 (`1.0.2`)**：动力臂 / 机械锯接管厨房工作台，配合机械动力实现全自动出餐
+  - **机械动力：齿轮与酒馆 Create: Gears and Tavern (`1.1.7`)**：用机械动力自动化酒馆酿造全流程（采摘 → 压榨 → 灌装 → 分拣）
+  - **苦力怕烟花 Creeper Firework (`2.2.0`)**：苦力怕爆炸化作无害烟花，可配置是否破坏地形 / 伤害生物
+- 新增 **KubeJS 汉化补丁**（`kubejs/assets/`），不覆盖模组本体、只补缺失条目：
+  - Xaero 小地图补 128 条、XaeroLib 补 36 条（官方中文缺失的选项、信息显示管理器、指路石路径点等）
+  - 森罗物语：厨房补 1 条（生竹筒饭的描述）
+  - 其余新增模组官方已内置完整简体中文，无需补丁
+- 模组总数提升至 62 个（55 Modrinth + 6 CurseForge + 1 GitHub）
+- 打包脚本增强：Modrinth 模组的 `sha1` / `size` / 下载直链可在打包时按 `project` + `version` 自动从 Modrinth API 解析回填，避免手写 URL 出错
 
 ## 1.4.0 更新说明
 
