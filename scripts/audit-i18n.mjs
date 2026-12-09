@@ -22,6 +22,11 @@ const TARGETS = {
   '7KEJ7Rz9': 'kaleidoscope_cookery_automation',
   ZjAeukl9: 'creategearsandtavern',
   owUiXPam: 'creeperfirework',
+  // Xaero 系列：汉化补丁的主要交付物
+  '1bokaNcj': 'xaerominimap',
+  NcUtCpym: 'xaeroworldmap',
+  // XaeroLib 不在 manifest 中（作为内嵌库随小地图分发），单独处理
+  '@nested:1bokaNcj:xaerolib': 'xaerolib',
 };
 
 function readJSON(p) {
@@ -74,9 +79,52 @@ function extractLangFromJar(jarPath, langName) {
   }
 }
 
+// 从宿主 jar 的 META-INF/jars/ 里找出内嵌库 jar 并取出 lang
+function extractNestedLang(hostJarPath, langName) {
+  let listOut;
+  try {
+    listOut = execFileSync('unzip', ['-Z1', hostJarPath], {
+      maxBuffer: 32 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).toString('utf8');
+  } catch {
+    return null;
+  }
+  const nested = listOut
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => /^META-INF\/jars\/.+\.jar$/i.test(l));
+  if (!nested.length) return null;
+
+  const tmpNested = fs.mkdtempSync(path.join(os.tmpdir(), 'nested-'));
+  try {
+    for (const entry of nested) {
+      const outName = path.join(tmpNested, path.basename(entry));
+      try {
+        const buf = execFileSync('unzip', ['-p', hostJarPath, entry], {
+          maxBuffer: 128 * 1024 * 1024,
+          stdio: ['ignore', 'pipe', 'ignore'],
+        });
+        fs.writeFileSync(outName, buf);
+        const lang = extractLangFromJar(outName, langName);
+        if (lang && Object.keys(lang).length > 5) return lang;
+      } catch {
+        /* 继续找下一个 */
+      }
+    }
+    return null;
+  } finally {
+    fs.rmSync(tmpNested, { recursive: true, force: true });
+  }
+}
+
 async function auditOne(project, namespace, tmpDir) {
+  const nestedMatch = /^@nested:([^:]+):(.+)$/.exec(project);
+  const hostProject = nestedMatch ? nestedMatch[1] : project;
+  const nestedKey = nestedMatch ? nestedMatch[2] : null;
+
   const versions = await api(
-    `/project/${project}/version?game_versions=${encodeURIComponent(
+    `/project/${hostProject}/version?game_versions=${encodeURIComponent(
       JSON.stringify([GAME_VERSION])
     )}&loaders=${encodeURIComponent(JSON.stringify([LOADER]))}`
   );
@@ -92,7 +140,9 @@ async function auditOne(project, namespace, tmpDir) {
   const jarPath = path.join(tmpDir, file.filename);
   await downloadTo(file.url, jarPath);
 
-  const en = extractLangFromJar(jarPath, 'en_us');
+  const en = nestedKey
+    ? extractNestedLang(jarPath, 'en_us')
+    : extractLangFromJar(jarPath, 'en_us');
   if (!en) {
     return {
       project,
@@ -107,7 +157,9 @@ async function auditOne(project, namespace, tmpDir) {
   const zh = fs.existsSync(zhPath) ? readJSON(zhPath) : {};
 
   // 模组自带的中文（若 jar 内已有 zh_cn）也算覆盖
-  const jarZh = extractLangFromJar(jarPath, 'zh_cn') || {};
+  const jarZh = (nestedKey
+    ? extractNestedLang(jarPath, 'zh_cn')
+    : extractLangFromJar(jarPath, 'zh_cn')) || {};
 
   const allKeys = Object.keys(en);
   const covered = new Set([...Object.keys(zh), ...Object.keys(jarZh)]);
