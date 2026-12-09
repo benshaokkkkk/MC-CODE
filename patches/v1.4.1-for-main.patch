@@ -1,0 +1,509 @@
+From 74c8f7bb7863691bc28bf1a7992c3ced1c59649b Mon Sep 17 00:00:00 2001
+From: Arena Agent <agent@arena.ai>
+Date: Wed, 9 Dec 2026 10:51:53 +0000
+Subject: [PATCH] =?UTF-8?q?=E6=96=B0=E5=A2=9E=EF=BC=9A1.4.1=20=E7=89=88?=
+ =?UTF-8?q?=E6=9C=AC=EF=BC=886=20=E4=B8=AA=E7=BE=8E=E9=A3=9F/=E7=8E=A9?=
+ =?UTF-8?q?=E6=B3=95=E6=A8=A1=E7=BB=84=20+=20KubeJS=20=E6=B1=89=E5=8C=96?=
+ =?UTF-8?q?=E8=A1=A5=E4=B8=81=EF=BC=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ README.md                                     |  26 +++-
+ scripts/build-release.mjs                     |  61 ++++++++
+ source/kubejs/assets/README-xaero.md          |  38 +++++
+ .../kaleidoscope_cookery/lang/zh_cn.json      |   3 +
+ source/kubejs/assets/xaerolib/lang/zh_cn.json |  38 +++++
+ .../assets/xaerominimap/lang/zh_cn.json       | 130 ++++++++++++++++++
+ source/mods.manifest.json                     |  72 ++++++++++
+ source/pack.json                              |   8 +-
+ 8 files changed, 367 insertions(+), 9 deletions(-)
+ create mode 100644 source/kubejs/assets/README-xaero.md
+ create mode 100644 source/kubejs/assets/kaleidoscope_cookery/lang/zh_cn.json
+ create mode 100644 source/kubejs/assets/xaerolib/lang/zh_cn.json
+ create mode 100644 source/kubejs/assets/xaerominimap/lang/zh_cn.json
+
+diff --git a/README.md b/README.md
+index fbc2044..f1052ee 100644
+--- a/README.md
++++ b/README.md
+@@ -10,15 +10,15 @@
+ 
+ **Minecraft 1.21.1 · NeoForge 21.1.268 · 以 Create 6.0.10 为核心**
+ 
+-**56 个模组 · 机械动力及 13 个附属 · Tectonic 新地形 · FTB 任务系统 · 言出法随 AI 同伴**
++**62 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · 言出法随 AI 同伴**
+ 
+ </div>
+ 
+ ## 下载安装
+ 
+-在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.0.mrpack`（或测试版 `…-1.3.0-yp.mrpack`），**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
++在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.1.mrpack`（或测试版 `…-1.3.0-yp.mrpack`），**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
+ 
+-**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.4.0-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 47 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
++**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.4.1-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 47 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
+ 
+ 首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。6 个模组（FTB Library、FTB Ultimine 连锁破坏、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
+ 
+@@ -31,17 +31,33 @@
+ - `options.txt` — 游戏设置
+ - `PCL/` — PCL 启动器实例元数据
+ - `shaderpacks/` — 光影设置存根（光影 zip 不随包分发）
+-- `mods.manifest.json` — 56 个模组的清单、校验值与下载地址
++- `mods.manifest.json` — 62 个模组的清单、校验值与下载地址
+ - `pack.json` — 版本、加载器、包图标
+ 
+ 重新打包方法见 [`source/README.md`](source/README.md)。
+ 
+ ## 内容
+ 
+-- 56 个模组：机械动力本体及 13 个附属、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
++- 62 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
+ - Complementary Reimagined r5.10 光影设置已含，光影 zip 本体不随包分发（需自行下载放入 `shaderpacks/`）
+ - KubeJS 网页服务保持关闭（安全加固）
+ 
++## 1.4.1 更新说明
++
++- 新增 6 个模组（NeoForge 1.21.1，客户端与服务端双端可用）：
++  - **农夫乐事 Farmer's Delight (`1.21.1-1.3.4`)**：经典田园烹饪与农作扩展，锅具 / 砧板 / 丰富食材
++  - **森罗物语：厨房 Kaleidoscope Cookery (`1.6.0`)**：沉浸式烹饪，炒锅、汤锅、蒸笼、茶壶与菜品品质系统
++  - **森罗物语：酒馆 Kaleidoscope Tavern (`1.2.0`)**：葡萄藤架、压榨桶、橡木桶陈酿与调酒摇壶
++  - **森罗物语：厨房自动化 (`1.0.2`)**：动力臂 / 机械锯接管厨房工作台，配合机械动力实现全自动出餐
++  - **机械动力：齿轮与酒馆 Create: Gears and Tavern (`1.1.7`)**：用机械动力自动化酒馆酿造全流程（采摘 → 压榨 → 灌装 → 分拣）
++  - **苦力怕烟花 Creeper Firework (`2.2.0`)**：苦力怕爆炸化作无害烟花，可配置是否破坏地形 / 伤害生物
++- 新增 **KubeJS 汉化补丁**（`kubejs/assets/`），不覆盖模组本体、只补缺失条目：
++  - Xaero 小地图补 128 条、XaeroLib 补 36 条（官方中文缺失的选项、信息显示管理器、指路石路径点等）
++  - 森罗物语：厨房补 1 条（生竹筒饭的描述）
++  - 其余新增模组官方已内置完整简体中文，无需补丁
++- 模组总数提升至 62 个（55 Modrinth + 6 CurseForge + 1 GitHub）
++- 打包脚本增强：Modrinth 模组的 `sha1` / `size` / 下载直链可在打包时按 `project` + `version` 自动从 Modrinth API 解析回填，避免手写 URL 出错
++
+ ## 1.4.0 更新说明
+ 
+ - 新增 4 个模组（均已校验 SHA1，客户端与服务端双端可用）：
+diff --git a/scripts/build-release.mjs b/scripts/build-release.mjs
+index 21b0751..4b5054d 100644
+--- a/scripts/build-release.mjs
++++ b/scripts/build-release.mjs
+@@ -33,6 +33,66 @@ function hashFile(filePath, algo) {
+   return crypto.createHash(algo).update(fs.readFileSync(filePath)).digest('hex');
+ }
+ 
++// ---------------------------------------------------------------------------
++// Modrinth 版本解析：清单里的 sha1 / size / url 可以留空（或在 slug 指向的
++// 项目里按 version 自动定位），打包时统一从 Modrinth API 解析并回填，
++// 避免手写 download URL 出错（尤其是带 "+" 的文件名）。
++// ---------------------------------------------------------------------------
++async function resolveModrinth(mod) {
++  const needs = !mod.url || !mod.sha1 || !mod.size;
++  if (!needs) return mod;
++
++  const project = mod.project || mod.slug;
++  if (!project) {
++    throw new Error(`mod ${mod.originalName} 缺少 project/slug，无法自动解析`);
++  }
++
++  const res = await fetch(
++    `https://api.modrinth.com/v2/project/${encodeURIComponent(project)}/version` +
++      `?game_versions=${encodeURIComponent('["1.21.1"]')}` +
++      `&loaders=${encodeURIComponent('["neoforge"]')}`,
++    { headers: { 'User-Agent': 'MC-CODE-PackBuilder/1.0 (modpack build)' } }
++  );
++  if (!res.ok) throw new Error(`Modrinth API HTTP ${res.status} for ${project}`);
++  const versions = await res.json();
++
++  const match =
++    versions.find((v) => v.version_number === mod.version) ||
++    versions.find((v) => v.files.some((f) => f.filename === mod.originalName)) ||
++    versions.find((v) => v.version_type === 'release');
++
++  if (!match) throw new Error(`Modrinth 上找不到 ${project} 的可用版本`);
++
++  const file =
++    match.files.find((f) => f.primary) ||
++    match.files.find((f) => f.filename === mod.originalName) ||
++    match.files[0];
++
++  console.log(
++    `[resolve] ${mod.originalName} -> ${match.version_number} (${file.filename})`
++  );
++  return {
++    ...mod,
++    version: match.version_number,
++    url: file.url,
++    sha1: (file.hashes && file.hashes.sha1 ? file.hashes.sha1 : '').toLowerCase(),
++    size: file.size,
++  };
++}
++
++async function resolveAllMods(mods) {
++  const out = new Array(mods.length);
++  let cursor = 0;
++  async function worker() {
++    while (cursor < mods.length) {
++      const i = cursor++;
++      out[i] = mods[i].source === 'modrinth' ? await resolveModrinth(mods[i]) : mods[i];
++    }
++  }
++  await Promise.all(Array.from({ length: 4 }, () => worker()));
++  return out;
++}
++
+ async function downloadMod(mod) {
+   const outPath = path.join(MODS_CACHE, mod.originalName);
+   if (fs.existsSync(outPath) && hashFile(outPath, 'sha1') === mod.sha1.toLowerCase()) {
+@@ -107,6 +167,7 @@ async function main() {
+ 
+   console.log(`Building ${pack.name} v${version} (MC ${mcVer}, NeoForge ${nfVer}, ${manifest.mods.length} mods)...`);
+ 
++  manifest.mods = await resolveAllMods(manifest.mods);
+   const downloaded = await downloadAllMods(manifest.mods);
+ 
+   // 1. Build .mrpack
+diff --git a/source/kubejs/assets/README-xaero.md b/source/kubejs/assets/README-xaero.md
+new file mode 100644
+index 0000000..36b5061
+--- /dev/null
++++ b/source/kubejs/assets/README-xaero.md
+@@ -0,0 +1,38 @@
++# Xaero 小地图 / 世界地图 中文补全说明
++
++KubeJS 会把 `kubejs/assets/<命名空间>/lang/zh_cn.json` 注入为一个**位于所有模组之上**的资源包，
++并与模组自带的 `zh_cn.json` **按 key 合并**（同名 key 覆盖，其他保留）。
++所以这里只放模组自带中文里缺少的条目，不必复制整份语言文件。
++
++## 当前文件
++
++| 文件 | 补充条目 | 说明 |
++|---|---|---|
++| `xaerominimap/lang/zh_cn.json` | 128 | Xaero's Minimap 26.6.0 相对官方 `zh_cn.lang` 缺失的键 |
++| `xaerolib/lang/zh_cn.json` | 36 | XaeroLib（主菜单与两图共用）缺失的键 |
++
++- `aeroworldmap` **不需要补**：CFPA 1.21 版世界地图语言文件已是 296/296 全量覆盖。
++- 服务端不需要这些文件，但放在 `kubejs/assets/` 里对服务端无副作用（服务端不加载 CLIENT_RESOURCES 包）。
++
++## 来源
++
++| 来源 | 用途 |
++|---|---|
++| [thexaero/xaero-minimap-translations](https://github.com/thexaero/xaero-minimap-translations) `en_us.lang` / `zh_cn.lang` | 官方基准，用来求出「英文有、中文没有」的键（128 条） |
++| [thexaero/xaerolib-translations](https://github.com/thexaero/xaerolib-translations) `en_us.lang` / `zh_cn.lang` | 同上（36 条） |
++| [CFPAOrg/Minecraft-Mod-Language-Package](https://github.com/CFPAOrg/Minecraft-Mod-Language-Package) `projects/assets/xaeros-minimap/1.21/xaerominimap/lang/zh_cn.json` | 小地图 128 条中有 83 条直接复用其译文 |
++| 人工翻译 | 剩余 45 条小地图 + 36 条 XaeroLib，按现有官方译名统一（路径点 / 子世界 / 配置档 / 指路石 / 洞穴模式 等） |
++
++## 复核方式
++
++1. 启动整合包，把语言设为「简体中文（中国大陆）」。
++2. 打开小地图设置（默认 `Y`），应不再出现英文选项。
++3. XaeroLib 的部分条目（配置档、服务器强制值、搜索框）出现在设置搜索与配置档菜单中。
++
++## 更新流程（模组升级后）
++
++1. 拉取上面三个仓库最新的 `en_us.lang` / `zh_cn.lang`。
++2. 取 `en_us` 中不存在于 `zh_cn` 的键。
++3. 优先用 CFPA 对应版本的 `zh_cn.json` 覆盖；剩余条目人工翻译。
++4. 只把新增的键合并进现有两个 JSON，保持 key 排序与官方一致。
++5. 注意保留 `%1$s` / `%s` / `%d` 占位符，以及 `\n` 转义。
+diff --git a/source/kubejs/assets/kaleidoscope_cookery/lang/zh_cn.json b/source/kubejs/assets/kaleidoscope_cookery/lang/zh_cn.json
+new file mode 100644
+index 0000000..b0fdafb
+--- /dev/null
++++ b/source/kubejs/assets/kaleidoscope_cookery/lang/zh_cn.json
+@@ -0,0 +1,3 @@
++{
++  "tooltip.kaleidoscope_cookery.raw_bamboo_tube_rice.maxim": "以香米、糯米搭配肉菜等食材装入竹筒\n烹制而成的中国南方传统美食"
++}
+diff --git a/source/kubejs/assets/xaerolib/lang/zh_cn.json b/source/kubejs/assets/xaerolib/lang/zh_cn.json
+new file mode 100644
+index 0000000..7fd4d82
+--- /dev/null
++++ b/source/kubejs/assets/xaerolib/lang/zh_cn.json
+@@ -0,0 +1,38 @@
++{
++  "gui.xaero_current_profile": "当前配置档",
++  "gui.xaero_set_default_profile": "设为默认",
++  "gui.xaero_delete_profile": "删除配置档",
++  "gui.xaero_delete_profile_0": "你确定要永久删除以下配置档吗？",
++  "gui.xaero_delete_profile_1": "%1$s（%2$s）",
++  "gui.xaero_box_current_profile": "你当前使用的客户端配置档。",
++  "gui.xaero_allow_internet_access": "允许访问互联网",
++  "gui.xaero_box_allow_internet_access": "是否允许模组联网获取动态数据，例如 Patreon 会员名称和模组版本。你的电脑不会向外发送任何内容。",
++  "gui.xaero_confirm_save_0": "是否确认你所做的更改？",
++  "gui.xaero_confirm_save_1": "未确认的选项更改数量：%d",
++  "gui.xaero_server_config_profile_syncing": "正在与服务器同步……",
++  "gui.xaero_server_config_profile": "服务器配置档",
++  "gui.xaero_client_config_profile": "客户端配置档",
++  "gui.xaero_config_option_profile_name": "配置档名称",
++  "gui.xaero_config_profile_id": "ID：%s",
++  "gui.xaero_config_value_enforced": "%1$s（%2$s）",
++  "gui.xaero_config_value_enforced_indicator": "S",
++  "gui.xaero_config_value_enforced_tooltip_prefix": "此选项的实际值正受到服务器影响！",
++  "gui.xaero_config_value_enforced_tooltip_shift_condition_prefix": "按住 Shift 点击可查看此选项被服务器强制设定的值。",
++  "gui.xaero_config_value_enforced_string_edit": "强制值：%s",
++  "gui.xaero_create_config_profile": "创建新配置档",
++  "gui.xaero_config_profile_creation_screen": "新配置档的名称：",
++  "gui.xaero_no_config_edit_permission_0": "你无权编辑此配置。",
++  "gui.xaero_no_config_edit_permission_1": "如果你本应有权限，请重新登录。",
++  "gui.xaero_permission_enforced_server_profile": "强制配置档",
++  "gui.xaero_permission_enforced_server_profile_tooltip": "被强制使用的服务器配置档 ID（不是名称）。",
++  "gui.xaero_permission_edit_server_profiles": "编辑服务器配置档",
++  "gui.xaero_prometheus_option_hint": "优先级高于权限。",
++  "gui.xaero_client_config_title_format": "%1$s",
++  "gui.xaero_server_config_title_format": "%1$s（服务器）",
++  "gui.xaero_config_profile_to_copy": "要复制的配置档：",
++  "gui.xaero_setting_entry_wrong_context": "当前上下文中无法访问此条目。",
++  "gui.xaero_default_enforced_profile": "默认强制配置档",
++  "gui.xaero_box_default_enforced_profile": "默认对玩家强制应用其数值的服务器配置档 ID。",
++  "gui.xaero_ignore_enforcement_if_edit_permission": "编辑者忽略强制值",
++  "gui.xaero_box_ignore_enforcement_if_edit_permission": "如果你拥有编辑服务器配置档的权限（例如你是管理员），是否忽略由服务器强制设定的配置值。不过，本选项（「编辑者忽略强制值」）自身的强制设定无法被忽略，这样服主在需要时可以关闭此功能，使作弊者绕过服务器强制的难度略有增加。"
++}
+diff --git a/source/kubejs/assets/xaerominimap/lang/zh_cn.json b/source/kubejs/assets/xaerominimap/lang/zh_cn.json
+new file mode 100644
+index 0000000..74b6340
+--- /dev/null
++++ b/source/kubejs/assets/xaerominimap/lang/zh_cn.json
+@@ -0,0 +1,130 @@
++{
++  "gui.xaero_old_minecraft": "此功能在如此旧版本的 Minecraft 中不可用。",
++  "gui.xaero_temporary2": "临时的",
++  "gui.xaero_entity_display_height": "显示高度",
++  "gui.xaero_entity_display_height_full": "显示实体高度",
++  "gui.xaero_tracked_players": "显示追踪的玩家",
++  "gui.xaero_box_tracked_players": "当玩家超出小地图边界或因其他原因不可见时，显示通过某种方式与你共享位置的玩家（通常为队伍成员）。",
++  "gui.xaero_box_category_include_list_include_in_super2": "自动将此列表，以及其所属类别下其他子列表中的所有元素包含此类别的超类别/父类别中。这样你就不必在每一层级手动添加重复项。请注意，超类别不会检查此类别的排除列表。",
++  "gui.xaero_switch_to_auto_on_death": "死亡时自动切换子世界",
++  "gui.xaero_box_switch_to_auto_on_death": "是否在创建死亡地点时将路径点子世界切换为auto。该选项不会影响死亡地点所在的子世界。",
++  "gui.xaero_zoom_on_enlarge": "扩大时的缩放等级",
++  "gui.xaero_zoom_on_enlarge_auto": "自动",
++  "gui.xaero_sort_color": "颜色",
++  "gui.xaero_weather_display": "显示天气信息",
++  "gui.xaero_weather_raining": "降雨/降雪",
++  "gui.xaero_weather_thundering": "雷暴",
++  "gui.xaero_dropdown_waypoint_color": "路径点颜色",
++  "gui.xaero_dropdown_waypoint_set": "路径点分组",
++  "gui.xaero_dropdown_waypoint_container": "路径点 服务器/世界",
++  "gui.xaero_dropdown_waypoint_world": "路径点 子世界/维度",
++  "gui.xaero_dropdown_transfer_worlds1": "从子世界/维度",
++  "gui.xaero_dropdown_transfer_worlds2": "到子世界/维度",
++  "gui.xaero_dropdown_transfer_containers1": "从服务器/世界",
++  "gui.xaero_dropdown_transfer_containers2": "到服务器/世界",
++  "gui.xaero_dropdown_selected_narration": "%1$s已选中。",
++  "gui.xaero_infodisplay_coords": "坐标",
++  "gui.xaero_infodisplay_dimension": "维度",
++  "gui.xaero_infodisplay_biome": "生物群系",
++  "gui.xaero_infodisplay_weather": "天气",
++  "gui.xaero_infodisplay_light_level": "亮度等级",
++  "gui.xaero_infodisplay_time": "游戏时间",
++  "gui.xaero_infodisplay_highlights": "高亮信息（如：区块所有者）",
++  "gui.xaero_infodisplay_angles": "面向角度",
++  "gui.xaero_infodisplay_light_overlay_indicator": "亮度叠加层状态",
++  "gui.xaero_infodisplay_manual_cave_mode_indicator": "手动洞穴模式状态",
++  "gui.xaero_infodisplay_custom_sub_world": "自定义路径点 子世界",
++  "gui.xaero_dropdown_info_display_text_color": "文本颜色",
++  "gui.xaero_dropdown_info_display_background_color": "文本背景颜色",
++  "gui.xaero_minimap_info_display_manager": "信息显示管理器",
++  "gui.xaero_minimap_info_display_manager_help": "点击并拖动元素，以改变信息显示的顺序。",
++  "gui.xaero_info_display_background_opacity": "信息显示背景不透明度",
++  "gui.xaero_box_info_display_background_opacity": "信息彩色背景的不透明度，需在信息显示管理器中启用背景。",
++  "gui.xaero_infodisplay_chunk_coords": "区块坐标",
++  "gui.xaero_entity_display_height_actual": "实际高度",
++  "gui.xaero_entity_display_height_relative": "相对高度",
++  "gui.xaero_entity_display_height_direction": "上下方向",
++  "gui.xaero_destination": "目的地",
++  "gui.xaero_box_waypoint_type": "启用 - 常规路径点 \n 禁用 - 常规隐藏路径点 \n 临时 - 退出世界时删除路径点 \n 目的地 - 抵达时删除路径点",
++  "gui.xaero_infodisplay_real_time": "现实时间",
++  "gui.xaero_cave_mode_toggle_timer": "洞穴模式切换计时",
++  "gui.xaero_box_cave_mode_toggle_timer": "切换洞穴模式需要等待的最短时间，以避免玩家在遮挡方块下频繁出入时的地图闪烁。 最新版本的世界地图同样有关于此的单独设置选项。",
++  "gui.xaero_infodisplay_overworld_coords": "主世界坐标",
++  "gui.xaero_legible_cave_maps": "易读的洞穴地图",
++  "gui.xaero_box_legible_cave_maps": "在洞穴模式中使用基于深度的亮度，而非实际方块亮度，以方便区分不同的洞穴层。",
++  "gui.xaero_uses_worldmap_screen_value": "此设置的值来自世界地图设置！",
++  "gui.xaero_biome_blending": "生物群系过渡",
++  "gui.xaero_box_biome_blending": "通过采样地图上每个方块周围多个方块的生物群系颜色，来平滑生物群系边界的颜色。 当安装模组使得生物群系颜色计算过于复杂时，关闭此功能可以显著提高性能。",
++  "gui.xaero_box_minimap_info_display_manager": "配置、重新排序显示在小地图下的信息， 如当前坐标、面向角度、维度、生物群系、 天气、光照等级、游戏时间、现实时间等。",
++  "gui.xaero_box_entity_radar_categories": "单独配置特定的实体类型， 通常包含玩家、敌对生物、友好生物、物品和其他实体， 而不是对每个实体应用相同的配置。 你甚至可以给特定的实体种类创建自定义类型。",
++  "gui.xaero_box_compass": "显示在小地图上的基本方向。",
++  "gui.xaero_box_compass_color": "显示在小地图上的基本方向的背景/阴影颜色。",
++  "gui.xaero_box_north_compass_color": "显示在小地图上的北方基本方向的背景/阴影颜色。",
++  "gui.xaero_compass_scale_auto": "自动",
++  "gui.xaero_compass_scale2": "指南针尺寸",
++  "gui.xaero_box_compass_scale2": "基本方向文字（东南西北）的尺寸。要选择“自动”模式，请拖到最左边。",
++  "gui.xaero_entity_category_friend": "好友",
++  "gui.xaero_entity_category_tracked": "追踪（如：队伍/盟友）",
++  "gui.xaero_dimension_scaled_max_waypoint_distance": "基于维度比例的最大路径点距离",
++  "gui.xaero_box_dimension_scaled_max_waypoint_distance": "基于当前维度的坐标比例，缩放路径点最大渲染距离（例如下界中为1/8比例）。",
++  "gui.xaero_box_waypoints_distance2": "局部路径点的最大渲染距离。全局路径点不受影响。 默认情况下，最大距离会按当前维度坐标比例缩放。 可通过“基于维度比例的最大路径点距离”开关此功能。",
++  "gui.xaero_waypoint_shared2": "%1$s分享了一个名为“%2$s”的路径点！",
++  "gui.xaero_waypoint_shared_dimension2": "%1$s分享了一个来自%3$s的名为“%2$s”的路径点！",
++  "gui.xaero_waypoint_shared_add": " [添加]",
++  "gui.xaero_tracked_players_on_map": "追踪玩家（小地图）",
++  "gui.xaero_box_tracked_players_on_map": "当玩家超出小地图边界或因其他原因不可见时， 在小地图上显示与你共享位置的玩家标记（通常为队伍成员）。 “common”配置文件中的“everyoneTracksEveryone”选项可开启全员互相追踪功能。",
++  "gui.xaero_tracked_players_in_world": "追踪玩家（世界中）",
++  "gui.xaero_box_tracked_players_in_world": "在世界中显示与你共享位置的玩家标记（通常为队伍成员）。 “common”配置文件中的“everyoneTracksEveryone”选项可开启全员互相追踪功能。",
++  "gui.xaero_tracked_player_world_icon_scale": "追踪玩家尺寸（世界中）",
++  "gui.xaero_box_tracked_player_world_icon_scale": "追踪玩家图标在世界中的显示尺寸。",
++  "gui.xaero_tracked_player_world_name_scale": "追踪玩家名称尺寸",
++  "gui.xaero_box_tracked_player_world_name_scale": "追踪玩家的名称文本在世界中的显示尺寸。",
++  "gui.xaero_tracked_player_minimap_icon_scale": "追踪玩家尺寸（小地图）",
++  "gui.xaero_box_tracked_player_minimap_icon_scale": "追踪玩家图标在小地图中的显示尺寸。",
++  "gui.xaero_toggle_tracked_players_on_map": "切换追踪玩家（小地图）",
++  "gui.xaero_toggle_tracked_players_in_world": "切换追踪玩家（世界中）",
++  "gui.xaero_minimap_redirect_legacy": "已被服务器插件禁用！",
++  "gui.xaero_minimap_redirect_item": "已禁用，因为你的快捷栏缺少所配置的必需物品：%1$s！",
++  "gui.xaero_minimap_item": "小地图所需物品",
++  "gui.xaero_box_minimap_item": "小地图和路径点正常运行所需、必须放在快捷栏中的物品 ID。设为 \"-\" 即可取消物品需求。",
++  "gui.xaero_category_editor_read_only": "只读",
++  "gui.xaero_entity_category_editor_server_enforced": "（服务器强制）",
++  "gui.xaero_info_display_editor_server_enforced": "（服务器强制）",
++  "gui.xaero_config_redirect_fairplay": "已被服务器强制启用的公平模式禁用！",
++  "gui.xaero_config_redirect_safe_mode": "小地图处于安全模式时无法修改此值。",
++  "gui.xaero_teleport_default_command_rotation": "默认传送旋转指令",
++  "gui.xaero_box_teleport_default_command_rotation": "当路径点界面「选项」菜单中未设置世界专用或服务器专用的指令时，用于带旋转的路径点传送的指令。",
++  "gui.xaero_unit_ms": "毫秒",
++  "gui.xaero_unit_s": "秒",
++  "gui.xaero_hide_invisible_entities": "隐藏隐形实体",
++  "gui.xaero_minimap_server_profiles": "小地图服务器设置",
++  "gui.xaero_cave_mode_allowed_dimensions": "洞穴模式维度",
++  "gui.xaero_box_cave_mode_allowed_dimensions": "洞穴模式可用的维度 ID 列表，用逗号分隔。若列表为空（即 []），则洞穴模式在所有维度中均可用。",
++  "gui.xaero_mm_auto_cave_mode": "自动洞穴模式",
++  "gui.xaero_mm_box_auto_cave_mode": "根据你头顶上方的情况自动启用洞穴模式。天花板尺寸指需在你上方检测到的实心方块方形天花板的大小。这些实心方块不必处于同一 Y 高度。",
++  "gui.xaero_box_cave_mode_allowed": "一种能够比地表方块延伸到更深处的测绘模式，主要用于显示地下洞穴和建筑内部。洞穴模式通常会自动启用（见「自动洞穴模式」），但也可通过按键手动切换（见「手动洞穴模式起始 Y 值」）。",
++  "gui.xaero_reset_config_profile_default": "重置配置档默认值",
++  "gui.xaero_reset_config_profile_default_message": "你确定要将配置档恢复为默认值吗？",
++  "gui.xaero_reset_config_profile_default_message2": "此操作无法撤销！非配置档选项不受影响。",
++  "gui.xaero_config_redirect_effect": "已被状态效果禁用！",
++  "gui.xaero_further_zoomout": "进一步缩小",
++  "gui.xaero_box_further_zoomout": "实验性功能！\n 由于可能存在性能问题，默认未启用，但在经过一些优化后将会默认启用。",
++  "gui.xaero_minimap_undiscovered_opacity": "未探索区域不透明度",
++  "gui.xaero_box_minimap_undiscovered_opacity": "地图上黑色未探索区域的不透明度，相对于主不透明度设置。",
++  "gui.xaero_waypoint_filter_box": "路径点筛选",
++  "gui.xaero_waypoint_filter_box_suggestion": "筛选……",
++  "gui.xaero_default_waystone_name": "指路石",
++  "gui.xaero_magenta": "品红色",
++  "gui.xaero_light_blue": "淡蓝色",
++  "gui.xaero_lime": "黄绿色",
++  "gui.xaero_pink": "粉红色",
++  "gui.xaero_brown": "棕色",
++  "gui.xaero_showing_third_party_deleted_waypoints": "显示已删除的第三方路径点",
++  "gui.xaero_box_showing_third_party_deleted_waypoints": "显示你已「删除」的第三方路径点，例如指路石路径点。",
++  "gui.xaero_deleted": "已删除",
++  "gui.xaero_discovered_waystone_waypoints": "已发现的指路石路径点",
++  "gui.xaero_box_discovered_waystone_waypoints": "自动将已发现的指路石（来自模组 Waystones 和 Wraith Waystones）显示为路径点。在 Wraith Waystones 中，只有已激活的指路石才被视为已发现。",
++  "gui.xaero_other_waystone_waypoints": "其他类型的指路石路径点",
++  "gui.xaero_box_other_waystone_waypoints": "自动将其他类型的指路石（来自模组 Waystones 和 Wraith Waystones）显示为路径点。若支持（1.20.4+），这包括原版 Waystones 模组中的分享石。在 Wraith Waystones 中，这包括未激活的全局指路石。",
++  "gui.xaero_waypoint_distance_in_menu": "菜单中显示路径点距离"
++}
+diff --git a/source/mods.manifest.json b/source/mods.manifest.json
+index d895d20..8efa9b1 100644
+--- a/source/mods.manifest.json
++++ b/source/mods.manifest.json
+@@ -617,6 +617,78 @@
+       "project": "NcUtCpym",
+       "version": "neoforge-1.21.1-1.47.0",
+       "url": "https://cdn.modrinth.com/data/NcUtCpym/versions/SnQ4SoDe/xaeroworldmap-neoforge-1.21.1-1.47.0.jar"
++    },
++    {
++      "name": "农夫乐事",
++      "file": "mods/farmersdelight-1.21.1-1.3.4.jar",
++      "originalName": "farmersdelight-1.21.1-1.3.4.jar",
++      "sha1": "",
++      "size": 0,
++      "source": "modrinth",
++      "project": "R2OftAxM",
++      "version": "1.21.1-1.3.4",
++      "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/farmersdelight-1.21.1-1.3.4.jar",
++      "slug": "farmers-delight"
++    },
++    {
++      "name": "森罗物语：厨房",
++      "file": "mods/kaleidoscopecookery-1.6.0-neoforge+mc1.21.1.jar",
++      "originalName": "kaleidoscopecookery-1.6.0-neoforge+mc1.21.1.jar",
++      "sha1": "",
++      "size": 0,
++      "source": "modrinth",
++      "project": "v17FatAc",
++      "version": "1.6.0-neoforge+mc1.21.1",
++      "url": "https://cdn.modrinth.com/data/v17FatAc/versions/g8w0b2ly/kaleidoscopecookery-1.6.0-neoforge%2Bmc1.21.1.jar",
++      "slug": "kaleidoscope-cookery"
++    },
++    {
++      "name": "森罗物语：酒馆",
++      "file": "mods/kaleidoscopetavern-1.2.0-neoforge+mc1.21.1.jar",
++      "originalName": "kaleidoscopetavern-1.2.0-neoforge+mc1.21.1.jar",
++      "sha1": "",
++      "size": 0,
++      "source": "modrinth",
++      "project": "r9RZvhiJ",
++      "version": "1.2.0-neoforge+mc1.21.1",
++      "url": "https://cdn.modrinth.com/data/r9RZvhiJ/versions/W9ILsQt7/kaleidoscopetavern-1.2.0-neoforge%2Bmc1.21.1.jar",
++      "slug": "kaleidoscopetavern"
++    },
++    {
++      "name": "森罗物语：厨房自动化",
++      "file": "mods/kaleidoscopecookery_automation-1.0.2-1.21.1.jar",
++      "originalName": "kaleidoscopecookery_automation-1.0.2-1.21.1.jar",
++      "sha1": "",
++      "size": 0,
++      "source": "modrinth",
++      "project": "7KEJ7Rz9",
++      "version": "1.0.2",
++      "url": "",
++      "slug": "kaleidoscopecookery-automation"
++    },
++    {
++      "name": "机械动力：齿轮与酒馆",
++      "file": "mods/creategearsandtavern-1.1.7.jar",
++      "originalName": "creategearsandtavern-1.1.7.jar",
++      "sha1": "",
++      "size": 0,
++      "source": "modrinth",
++      "project": "ZjAeukl9",
++      "version": "1.1.7",
++      "url": "https://cdn.modrinth.com/data/ZjAeukl9/versions/Is8dG5Wf/creategearsandtavern-1.1.7.jar",
++      "slug": "create-gears-and-tavern"
++    },
++    {
++      "name": "苦力怕烟花",
++      "file": "mods/creeper-firework-2.2.0.jar",
++      "originalName": "creeper-firework-2.2.0.jar",
++      "sha1": "",
++      "size": 0,
++      "source": "modrinth",
++      "project": "owUiXPam",
++      "version": "2.2.0",
++      "url": "",
++      "slug": "creeper-firework"
+     }
+   ]
+ }
+diff --git a/source/pack.json b/source/pack.json
+index 51c4ece..1242cb7 100644
+--- a/source/pack.json
++++ b/source/pack.json
+@@ -1,17 +1,17 @@
+ {
+   "name": "重生之搞机之王",
+-  "versionId": "1.4.0",
++  "versionId": "1.4.1",
+   "game": "minecraft",
+   "dependencies": {
+     "minecraft": "1.21.1",
+     "neoforge": "21.1.268"
+   },
+   "summary": "以机械动力（Create 6.0.10）为核心的 NeoForge 1.21.1 整合包",
+-  "modCount": 56,
+-  "modrinthMods": 49,
++  "modCount": 62,
++  "modrinthMods": 55,
+   "curseforgeMods": 6,
+   "bundledMods": 0,
+-  "artifact": "chongsheng-gaoji-zhiwang-1.4.0.mrpack",
++  "artifact": "chongsheng-gaoji-zhiwang-1.4.1.mrpack",
+   "resourcepacks": [],
+   "githubMods": 1
+ }
+-- 
+2.39.5
+
