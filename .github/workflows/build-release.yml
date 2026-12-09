@@ -2,6 +2,11 @@ name: Build & Release Modpack
 
 on:
   workflow_dispatch:
+    inputs:
+      pin_versions:
+        description: '仅固化模组版本号，不打包发版'
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -11,7 +16,7 @@ permissions:
 
 jobs:
   build-release:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '打包：')
+    if: (github.event_name == 'workflow_dispatch' && inputs.pin_versions != 'true') || startsWith(github.event.head_commit.message, '打包：')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -57,3 +62,33 @@ jobs:
               --notes-file dist/release-notes.md \
               --target "${GITHUB_SHA}"
           fi
+
+  # 把 Modrinth 模组的版本号写死进 manifest，使后续发版内容可复现
+  pin-versions:
+    if: github.event_name == 'workflow_dispatch' && inputs.pin_versions == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Pin mod versions
+        run: node scripts/pin-versions.mjs
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet -- source/mods.manifest.json; then
+            echo "manifest 无变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source/mods.manifest.json
+          git commit -m "固化：将 1.4.1 新增模组的版本号写入 manifest"
+          git push origin HEAD:main
