@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       pin_versions:
-        description: '仅固化模组版本号，不打包发版'
-        type: boolean
-        default: false
+        description: '仅固化模组版本号，不打包发版（填 true 启用）'
+        type: string
+        default: 'false'
   push:
     branches:
       - main
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-release:
-    if: (github.event_name == 'workflow_dispatch' && inputs.pin_versions != 'true') || startsWith(github.event.head_commit.message, '打包：')
+    if: github.event_name == 'workflow_dispatch' && inputs.pin_versions != 'true' || github.event_name == 'push' && startsWith(github.event.head_commit.message, '打包：')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
