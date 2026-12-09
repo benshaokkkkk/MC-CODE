@@ -28,17 +28,51 @@
 
 **应用**
 
+**方式一：一键脚本（推荐）**
+
 ```bash
-git checkout main
-git am patches/v1.4.1-for-main.patch
+git fetch origin arena/bc919533-mc-code
+git checkout arena/bc919533-mc-code
+git pull
+bash patches/apply-1.4.1.sh
 ```
 
-**注意**：这 6 个新模组的 `sha1` / `size` 暂时为空，由 `scripts/build-release.mjs`
-在打包时从 Modrinth API 按 `project` + `version` 自动解析并回填，
-打包日志中会打印 `[resolve] ...` 行。
+脚本会自动：检查工作区 → 切到 main → 拉取 → `git am` → 核对版本与模组数 → 推送。
+**它不会触发发版**（见下）。
+
+**方式二：手动**
+
+```bash
+git checkout main
+git pull
+git am patches/v1.4.1-for-main.patch
+git push origin main
+```
+
+**模组版本解析机制**
+
+- 5 个模组的 `version` 留空 → 打包时取该项目在 `1.21.1 + NeoForge` 下的**最新 release**
+- 苦力怕烟花固定 `2.2.0`，并已写入真实文件名 `CreeperFirework-neoforge-2.2.0.jar`
+  与已知 SHA1 `083d5b56712427691999b798d2749a59a4ff0918`（Version ID `OwxZJkGR`）
+- 解析结果会**覆盖清单里的文件名**，以 Modrinth 为准；原文件名另存为 `manifestName`，
+  确保服务端版剔除纯客户端模组的逻辑不受影响
+
+打包日志中会出现 `[resolve] <project> -> <version> / <filename>` 行。
+
+**发版说明**
+
+推送后**不会**自动发版。GitHub Actions 的触发条件是提交信息以「打包：」开头，
+或手动 Run workflow。等你说改完了再执行：
+
+```bash
+git commit --allow-empty -m "打包：发布 v1.4.1"
+git push origin main
+```
+
+或 GitHub → Actions → *Build & Release Modpack* → **Run workflow**。
 
 **校验值**
 
 ```
-SHA1(patches/v1.4.1-for-main.patch) = ec1d1dc9da5552fa3bcf1a2fe7ebf476f4d9211d
+SHA1(patches/v1.4.1-for-main.patch) = 812c85d7672ef18817277a0b1336aeb023cf76af
 ```

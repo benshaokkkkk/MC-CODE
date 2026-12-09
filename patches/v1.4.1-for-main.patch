@@ -1,10 +1,10 @@
 From 74c8f7bb7863691bc28bf1a7992c3ced1c59649b Mon Sep 17 00:00:00 2001
 From: Arena Agent <agent@arena.ai>
 Date: Wed, 9 Dec 2026 10:51:53 +0000
-Subject: [PATCH] =?UTF-8?q?=E6=96=B0=E5=A2=9E=EF=BC=9A1.4.1=20=E7=89=88?=
- =?UTF-8?q?=E6=9C=AC=EF=BC=886=20=E4=B8=AA=E7=BE=8E=E9=A3=9F/=E7=8E=A9?=
- =?UTF-8?q?=E6=B3=95=E6=A8=A1=E7=BB=84=20+=20KubeJS=20=E6=B1=89=E5=8C=96?=
- =?UTF-8?q?=E8=A1=A5=E4=B8=81=EF=BC=89?=
+Subject: [PATCH 1/2] =?UTF-8?q?=E6=96=B0=E5=A2=9E=EF=BC=9A1.4.1=20?=
+ =?UTF-8?q?=E7=89=88=E6=9C=AC=EF=BC=886=20=E4=B8=AA=E7=BE=8E=E9=A3=9F/?=
+ =?UTF-8?q?=E7=8E=A9=E6=B3=95=E6=A8=A1=E7=BB=84=20+=20KubeJS=20=E6=B1=89?=
+ =?UTF-8?q?=E5=8C=96=E8=A1=A5=E4=B8=81=EF=BC=89?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -504,6 +504,251 @@ index 51c4ece..1242cb7 100644
    "resourcepacks": [],
    "githubMods": 1
  }
+-- 
+2.39.5
+
+
+From b40269b5ea5962207b9d6b9c9e9a253e75590059 Mon Sep 17 00:00:00 2001
+From: Arena Agent <agent@arena.ai>
+Date: Wed, 9 Dec 2026 11:25:37 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?=E4=BF=AE=E5=A4=8D=EF=BC=9A=E8=8B=A6?=
+ =?UTF-8?q?=E5=8A=9B=E6=80=95=E7=83=9F=E8=8A=B1=E7=9C=9F=E5=AE=9E=E6=96=87?=
+ =?UTF-8?q?=E4=BB=B6=E5=90=8D=EF=BC=8C=E6=A8=A1=E7=BB=84=E7=89=88=E6=9C=AC?=
+ =?UTF-8?q?=E6=94=B9=E4=B8=BA=E6=89=93=E5=8C=85=E6=97=B6=E8=87=AA=E5=8A=A8?=
+ =?UTF-8?q?=E8=A7=A3=E6=9E=90=E6=9C=80=E6=96=B0?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ scripts/apply-1.4.1.sh    | 85 +++++++++++++++++++++++++++++++++++++++
+ scripts/build-release.mjs | 36 +++++++++++++----
+ source/mods.manifest.json | 18 ++++-----
+ 3 files changed, 122 insertions(+), 17 deletions(-)
+ create mode 100755 scripts/apply-1.4.1.sh
+
+diff --git a/scripts/apply-1.4.1.sh b/scripts/apply-1.4.1.sh
+new file mode 100755
+index 0000000..38c223f
+--- /dev/null
++++ b/scripts/apply-1.4.1.sh
+@@ -0,0 +1,85 @@
++#!/usr/bin/env bash
++# 把 patches/v1.4.1-for-main.patch 合入 main 并推送。
++#
++# 用法：  bash scripts/apply-1.4.1.sh
++#
++# 说明：
++#   - 本脚本只做「合入 + 推送」，不会发版。
++#     GitHub Actions 仅在提交信息以「打包：」开头（或手动 Run workflow）时才打包发版，
++#     补丁的提交信息是「新增：1.4.1 版本…」，因此推送后不会自动产生 Release。
++#   - 需要你有 main 的推送权限，且本地工作区干净。
++
++set -euo pipefail
++
++PATCH="patches/v1.4.1-for-main.patch"
++ORIGINAL_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
++
++info()  { printf '\033[1;34m[1.4.1]\033[0m %s\n' "$*"; }
++fail()  { printf '\033[1;31m[错误]\033[0m %s\n' "$*" >&2; exit 1; }
++
++# --- 前置检查 ---------------------------------------------------------------
++[ -f "$PATCH" ] || fail "找不到补丁文件 $PATCH（请在仓库根目录执行）"
++
++GIT_AUTHOR_NAME="$(git config user.name || true)"
++GIT_AUTHOR_EMAIL="$(git config user.email || true)"
++if [ -z "$GIT_AUTHOR_NAME" ] || [ -z "$GIT_AUTHOR_EMAIL" ]; then
++  fail "未配置 git 身份，请先执行：
++    git config --global user.name  \"你的名字\"
++    git config --global user.email \"你的邮箱\""
++fi
++
++if [ -n "$(git status --porcelain)" ]; then
++  fail "工作区有未提交的改动，请先提交或 stash 后再运行：
++$(git status --short)"
++fi
++
++info "当前分支：$ORIGINAL_BRANCH"
++info "拉取最新 main ..."
++git fetch origin main
++git checkout main
++git pull --ff-only origin main
++
++if git log --oneline -1 | grep -q "1\.4\.1"; then
++  fail "main 看起来已经包含 1.4.1 提交，无需重复应用。"
++fi
++
++# --- 应用补丁 ---------------------------------------------------------------
++info "应用补丁 $PATCH ..."
++if ! git am "$PATCH"; then
++  git am --abort 2>/dev/null || true
++  fail "补丁应用失败（可能有冲突）。main 已回退到应用前状态，请手动处理。"
++fi
++
++# --- 结果核对 ---------------------------------------------------------------
++info "核对结果 ..."
++node -e '
++const fs = require("fs");
++const pack = JSON.parse(fs.readFileSync("source/pack.json", "utf8"));
++const man  = JSON.parse(fs.readFileSync("source/mods.manifest.json", "utf8"));
++if (pack.versionId !== "1.4.1") throw new Error("versionId 不是 1.4.1：" + pack.versionId);
++if (man.mods.length !== pack.modCount)
++  throw new Error(`模组数 ${man.mods.length} 与 pack.modCount ${pack.modCount} 不一致`);
++const pending = man.mods.filter(m => !m.sha1).length;
++console.log(`  版本        ${pack.versionId}`);
++console.log(`  模组数      ${man.mods.length}`);
++console.log(`  待解析 sha1 ${pending} 个（打包时自动从 Modrinth 解析）`);
++'
++
++# --- 推送 -------------------------------------------------------------------
++info "推送到 origin/main ..."
++git push origin main
++
++info "完成。"
++cat <<'EOF'
++
++──────────────────────────────────────────────
++下一步：发版（二选一）
++
++  · 手动触发：GitHub → Actions → Build & Release Modpack → Run workflow
++  · 或推一个以「打包：」开头的提交，例如：
++        git commit --allow-empty -m "打包：发布 v1.4.1"
++        git push origin main
++
++工作流会自动打包 .mrpack 与 server.zip，并创建 v1.4.1 Release。
++──────────────────────────────────────────────
++EOF
+diff --git a/scripts/build-release.mjs b/scripts/build-release.mjs
+index 4b5054d..519d432 100644
+--- a/scripts/build-release.mjs
++++ b/scripts/build-release.mjs
+@@ -55,13 +55,28 @@ async function resolveModrinth(mod) {
+   );
+   if (!res.ok) throw new Error(`Modrinth API HTTP ${res.status} for ${project}`);
+   const versions = await res.json();
++  if (!versions.length) {
++    throw new Error(`${project} 在 1.21.1 + NeoForge 下没有任何版本`);
++  }
+ 
+-  const match =
+-    versions.find((v) => v.version_number === mod.version) ||
+-    versions.find((v) => v.files.some((f) => f.filename === mod.originalName)) ||
+-    versions.find((v) => v.version_type === 'release');
+-
+-  if (!match) throw new Error(`Modrinth 上找不到 ${project} 的可用版本`);
++  // version 留空 = 取该版本线最新 release；否则按版本号精确匹配
++  let match;
++  if (!mod.version) {
++    match =
++      versions.find((v) => v.version_type === 'release') ||
++      versions.find((v) => v.featured) ||
++      versions[0];
++  } else {
++    match =
++      versions.find((v) => v.version_number === mod.version) ||
++      versions.find((v) => v.files.some((f) => f.filename === mod.originalName));
++  }
++  if (!match) {
++    const avail = versions.map((v) => v.version_number).join(', ');
++    throw new Error(
++      `${project} 找不到版本 "${mod.version}"，可用版本: ${avail}`
++    );
++  }
+ 
+   const file =
+     match.files.find((f) => f.primary) ||
+@@ -69,10 +84,15 @@ async function resolveModrinth(mod) {
+     match.files[0];
+ 
+   console.log(
+-    `[resolve] ${mod.originalName} -> ${match.version_number} (${file.filename})`
++    `[resolve] ${project} -> ${match.version_number} / ${file.filename}`
+   );
+   return {
+     ...mod,
++    // 清单中登记的原始文件名（用于客户端模组判定等逻辑），保持不被覆盖
++    manifestName: mod.originalName,
++    // 真实文件名可能与清单里写的不一致，以 Modrinth 为准
++    originalName: file.filename,
++    file: `mods/${file.filename}`,
+     version: match.version_number,
+     url: file.url,
+     sha1: (file.hashes && file.hashes.sha1 ? file.hashes.sha1 : '').toLowerCase(),
+@@ -240,7 +260,7 @@ async function main() {
+   ensureDir(serverModsDir);
+   let serverModCount = 0;
+   for (const item of downloaded) {
+-    if (CLIENT_ONLY_RE.test(item.mod.originalName)) continue;
++    if (CLIENT_ONLY_RE.test(item.mod.manifestName || item.mod.originalName)) continue;
+     fs.copyFileSync(item.filePath, path.join(serverModsDir, item.mod.originalName));
+     serverModCount++;
+   }
+diff --git a/source/mods.manifest.json b/source/mods.manifest.json
+index 8efa9b1..03eb1db 100644
+--- a/source/mods.manifest.json
++++ b/source/mods.manifest.json
+@@ -626,7 +626,7 @@
+       "size": 0,
+       "source": "modrinth",
+       "project": "R2OftAxM",
+-      "version": "1.21.1-1.3.4",
++      "version": "",
+       "url": "https://cdn.modrinth.com/data/R2OftAxM/versions/XTVZDOol/farmersdelight-1.21.1-1.3.4.jar",
+       "slug": "farmers-delight"
+     },
+@@ -638,7 +638,7 @@
+       "size": 0,
+       "source": "modrinth",
+       "project": "v17FatAc",
+-      "version": "1.6.0-neoforge+mc1.21.1",
++      "version": "",
+       "url": "https://cdn.modrinth.com/data/v17FatAc/versions/g8w0b2ly/kaleidoscopecookery-1.6.0-neoforge%2Bmc1.21.1.jar",
+       "slug": "kaleidoscope-cookery"
+     },
+@@ -650,7 +650,7 @@
+       "size": 0,
+       "source": "modrinth",
+       "project": "r9RZvhiJ",
+-      "version": "1.2.0-neoforge+mc1.21.1",
++      "version": "",
+       "url": "https://cdn.modrinth.com/data/r9RZvhiJ/versions/W9ILsQt7/kaleidoscopetavern-1.2.0-neoforge%2Bmc1.21.1.jar",
+       "slug": "kaleidoscopetavern"
+     },
+@@ -662,7 +662,7 @@
+       "size": 0,
+       "source": "modrinth",
+       "project": "7KEJ7Rz9",
+-      "version": "1.0.2",
++      "version": "",
+       "url": "",
+       "slug": "kaleidoscopecookery-automation"
+     },
+@@ -674,20 +674,20 @@
+       "size": 0,
+       "source": "modrinth",
+       "project": "ZjAeukl9",
+-      "version": "1.1.7",
++      "version": "",
+       "url": "https://cdn.modrinth.com/data/ZjAeukl9/versions/Is8dG5Wf/creategearsandtavern-1.1.7.jar",
+       "slug": "create-gears-and-tavern"
+     },
+     {
+       "name": "苦力怕烟花",
+-      "file": "mods/creeper-firework-2.2.0.jar",
+-      "originalName": "creeper-firework-2.2.0.jar",
+-      "sha1": "",
++      "file": "mods/CreeperFirework-neoforge-2.2.0.jar",
++      "originalName": "CreeperFirework-neoforge-2.2.0.jar",
++      "sha1": "083d5b56712427691999b798d2749a59a4ff0918",
+       "size": 0,
+       "source": "modrinth",
+       "project": "owUiXPam",
+       "version": "2.2.0",
+-      "url": "",
++      "url": "https://cdn.modrinth.com/data/owUiXPam/versions/OwxZJkGR/CreeperFirework-neoforge-2.2.0.jar",
+       "slug": "creeper-firework"
+     }
+   ]
 -- 
 2.39.5
 
