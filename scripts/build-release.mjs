@@ -259,8 +259,9 @@ async function main() {
   const serverModsDir = path.join(serverDir, 'mods');
   ensureDir(serverModsDir);
   let serverModCount = 0;
+  let clientOnlyCount = 0;
   for (const item of downloaded) {
-    if (CLIENT_ONLY_RE.test(item.mod.manifestName || item.mod.originalName)) continue;
+    if (CLIENT_ONLY_RE.test(item.mod.manifestName || item.mod.originalName)) { clientOnlyCount++; continue; }
     fs.copyFileSync(item.filePath, path.join(serverModsDir, item.mod.originalName));
     serverModCount++;
   }
@@ -395,25 +396,36 @@ async function main() {
   const mrpackSha1 = hashFile(mrpackPath, 'sha1');
   const serverSha1 = hashFile(serverZipPath, 'sha1');
 
-  const notes = [
-    `重生之搞机之王 v${version} 正式版`,
-    '',
-    `- 基于 v1.3.1 正式版新增 4 个实用与玩法模组（均已通过 SHA1 校验，双端可用）：`,
-    `  - 言出法随 Numen（0.1.4.1）：大模型驱动的 AI 生存同伴，支持自然语言交互、寻路建造与容器交互`,
-    `  - 补种农作物 Replanting Crops（5.7）：收割成熟作物后自动消耗掉落物中的种子补种（潜行可取消）`,
-    `  - Collective（8.88）：补种农作物前置运行库`,
-    `  - 湿耕地 Wet Farmland（1.0.0）：延长耕地湿润保持时间并降低踩踏退化风险`,
-    `- 模组总数 ${manifest.mods.length}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链），安装时自动下载`,
-    `- 同步提供服务器版 ${serverZipName}：预装 NeoForge ${nfVer} + ${serverModCount} 个服务端模组（剔除 9 个纯客户端模组），解压后运行 run.bat / run.sh 即可开服，需 Java 21，默认 4G 内存`,
-    '- KubeJS 网页服务保持关闭（enabled: false，auth 清空），安全加固',
-    `- 依赖：Minecraft ${mcVer} + NeoForge ${nfVer}`,
-    '- Complementary Reimagined r5.10 光影 zip 不随包分发（shaderpacks/ 内含设置存根），需自行下载放入',
-    `- SHA1：\`${mrpackSha1}\``,
-    `- 服务器版 SHA1：\`${serverSha1}\``,
-    '',
-  ].join('\n');
+  // ---- Release 说明：优先读取 source/changelog/<version>.md ----
+  const changelogPath = path.join(SOURCE_DIR, 'changelog', `${version}.md`);
+  if (fs.existsSync(changelogPath)) {
+    const body = fs.readFileSync(changelogPath, 'utf8').trim();
+    const notes = [
+      body,
+      '',
+      `- 模组总数 ${manifest.mods.length}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链），安装时自动下载`,
+      `- 服务器版 ${serverZipName}：NeoForge ${nfVer} + ${serverModCount} 个服务端模组（剔除 ${clientOnlyCount} 个纯客户端模组），解压后运行 run.bat / run.sh 开服，需 Java 21，默认 4G 内存`,
+      `- 依赖：Minecraft ${mcVer} + NeoForge ${nfVer}`,
+      `- SHA1：\`${mrpackSha1}\``,
+      `- 服务器版 SHA1：\`${serverSha1}\``,
+      '',
+    ].join('\n');
+    fs.writeFileSync(path.join(DIST_DIR, 'release-notes.md'), notes, 'utf8');
+  } else {
+    console.warn(`[warn] 缺少 ${changelogPath}，使用通用说明`);
+    const notes = [
+      `重生之搞机之王 v${version} 正式版`,
+      '',
+      `- 模组总数 ${manifest.mods.length}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链），安装时自动下载`,
+      `- 服务器版 ${serverZipName}：NeoForge ${nfVer} + ${serverModCount} 个服务端模组（剔除 ${clientOnlyCount} 个纯客户端模组），解压后运行 run.bat / run.sh 开服，需 Java 21，默认 4G 内存`,
+      `- 依赖：Minecraft ${mcVer} + NeoForge ${nfVer}`,
+      `- SHA1：\`${mrpackSha1}\``,
+      `- 服务器版 SHA1：\`${serverSha1}\``,
+      '',
+    ].join('\n');
+    fs.writeFileSync(path.join(DIST_DIR, 'release-notes.md'), notes, 'utf8');
+  }
 
-  fs.writeFileSync(path.join(DIST_DIR, 'release-notes.md'), notes, 'utf8');
   console.log(`Built ${mrpackName} (SHA1: ${mrpackSha1})`);
   console.log(`Built ${serverZipName} (SHA1: ${serverSha1}, ${serverModCount} server mods)`);
 }
