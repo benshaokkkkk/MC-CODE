@@ -1,0 +1,9 @@
+{
+  "curios.tooltip.inactive": "未启用的栏位",
+  "commands.curios.drop.success": "已丢弃%s的栏位%s中的物品",
+  "commands.curios.dropAll.success": "已丢弃%s所有栏位中的物品",
+  "commands.curios.replace.success": "已将%s的栏位%s替换为%s",
+  "gui.curios.toggle.cosmetics": "切换装饰品显示",
+  "gui.curios.page": "第 %d / %d 页",
+  "curios.networking.failed": "饰品网络通信失败"
+}
