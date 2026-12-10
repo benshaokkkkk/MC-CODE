@@ -10,17 +10,31 @@
 
 **Minecraft 1.21.1 · NeoForge 21.1.268 · 以 Create 6.0.10 为核心**
 
-**62 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · 言出法随 AI 同伴**
+**65 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · 言出法随 AI 同伴**
 
 </div>
 
 ## 下载安装
 
-在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.1.mrpack`（或测试版 `…-1.3.0-yp.mrpack`），**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
+在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.2.mrpack`（或测试版 `…-1.3.0-yp.mrpack`），**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
 
-**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.4.1-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 47 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
+**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 53 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
 
 首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。6 个模组（FTB Library、FTB Ultimine 连锁破坏、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
+
+## 手机游玩（安卓）
+
+可以用 **FCL** 或 **Zalith Launcher 2** 导入 `.mrpack` 游玩，注意：
+
+1. 渲染器选 **MobileGlues**（FCL 需另装 MobileGlues 插件）。钠不支持 GL4ES / ANGLE，选错会黑屏或闪退
+2. 内存至少给 3G，建议 4G 以上；手机发热会明显掉帧
+3. 整合包自带的「兼容补丁」会自动识别手机：
+   - 自动停用 Reflex（手机渲染器不支持它需要的 GPU 计时功能）
+   - 让输入法冲突修复（IMBlocker）改用空实现，避免点开聊天框闪退
+   - 第一次启动时自动关闭光影、渲染距离调到 6、帧率上限 60
+4. GGTU 在手机显卡上会自动关闭，不用管
+5. 光影在手机上基本跑不动，iterationT 更别开
+6. 还是闪退的话，可以把 `mods/` 里的 `reflex-neoforge-…`、`NeoForgeGGTU-…`、`IMBlocker-…` 三个文件删掉（都是电脑端的优化件，删了不影响存档和联机）
 
 ## 源码
 
@@ -31,16 +45,30 @@
 - `options.txt` — 游戏设置
 - `PCL/` — PCL 启动器实例元数据
 - `shaderpacks/` — 光影设置存根（光影 zip 不随包分发）
-- `mods.manifest.json` — 62 个模组的清单、校验值与下载地址
+- `mods.manifest.json` — 65 个模组的清单、校验值与下载地址
+- `bundled/` — 整合包自带的模组 jar（兼容补丁，源码见 [`compat-mod/`](compat-mod/)）
 - `pack.json` — 版本、加载器、包图标
 
 重新打包方法见 [`source/README.md`](source/README.md)。
 
 ## 内容
 
-- 62 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
-- Complementary Reimagined r5.10 光影设置已含，光影 zip 本体不随包分发（需自行下载放入 `shaderpacks/`）
+- 65 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
+- 光影 zip 本体不随包分发（需自行下载放入 `shaderpacks/`）：
+  - Complementary Reimagined r5.10（设置已含）
+  - iterationT 3.2（作者 Tahnass，官方下载 <https://www.minegraph.cn/shaderpacks/12>；画面很好但很吃显卡，建议配合 GGTU 使用，不支持 Mac）
 - KubeJS 网页服务保持关闭（安全加固）
+
+## 1.4.2 更新说明
+
+- 新增 2 个画面 / 手感优化模组（仅客户端，服务器版不含）：
+  - **GGTU (`1.2.4`)**：超分辨率 + 插帧，开光影时用较低分辨率渲染再放大，显卡吃紧时帧数明显提升；需钠 + Iris，不认识的显卡（比如手机）会自动关闭
+  - **Reflex 低延迟 Reflex AntiLag (`1.1.6`)**：帧节奏控制，降低鼠标到画面的延迟
+- 新增**整合包自带「兼容补丁」**（`cszw_compat`，源码在 `compat-mod/`）：Reflex 遇到不支持的显卡 / 手机渲染器时自动停用，不再闪退；手机上 IMBlocker 改用空实现；手机首次启动自动关闭光影并调低画质
+- **汉化**：新增 24 个模组的简体中文补丁共 1426 条（JEI、Xaero 世界地图、FTB 任务 / 团队 / 连锁破坏、Tectonic、钠、ModernFix、Collective、Ponder 等），只补模组缺的条目，不覆盖原有翻译
+- 新增 iterationT 3.2 光影的下载说明（光影本体不随包分发）
+- 新增「手机游玩」说明
+- 模组总数 65 个（57 Modrinth + 6 CurseForge + 1 GitHub + 1 自带），服务器版 53 个服务端模组
 
 ## 1.4.1 更新说明
 
