@@ -9,7 +9,7 @@ const WORK_DIR = path.join(ROOT, 'work');
 const DIST_DIR = path.join(ROOT, 'dist');
 const MODS_CACHE = path.join(WORK_DIR, 'mods_cache');
 
-const CLIENT_ONLY_RE = /^(iris|sodium|entityculling|ImmediatelyFast|colorwheel|Searchables|IMBlocker|Controlling|MouseTweaks)-/i;
+const CLIENT_ONLY_RE = /^(iris|sodium|entityculling|ImmediatelyFast|colorwheel|Searchables|IMBlocker|Controlling|MouseTweaks|NeoForgeGGTU|reflex-neoforge|cszw_compat)-/i;
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -114,6 +114,15 @@ async function resolveAllMods(mods) {
 }
 
 async function downloadMod(mod) {
+  // 整合包自带的模组（source/bundled/）：直接用仓库里的文件
+  if (mod.source === 'bundled') {
+    const local = path.join(SOURCE_DIR, mod.file);
+    if (!fs.existsSync(local)) throw new Error(`缺少自带模组 ${local}`);
+    if (mod.sha1 && hashFile(local, 'sha1') !== mod.sha1.toLowerCase()) {
+      throw new Error(`自带模组 SHA1 不一致：${mod.originalName}，请重新运行 compat-mod/build.sh 并更新清单`);
+    }
+    return local;
+  }
   const outPath = path.join(MODS_CACHE, mod.originalName);
   if (fs.existsSync(outPath) && hashFile(outPath, 'sha1') === mod.sha1.toLowerCase()) {
     return outPath;
@@ -353,8 +362,8 @@ async function main() {
     '',
     '【包含内容】',
     `- NeoForge ${nfVer} 服务端（已预装，libraries/ 齐全，开服无需联网下载）`,
-    `- ${serverModCount} 个服务端模组（客户端 ${manifest.mods.length} 个中剔除 9 个纯客户端模组：Iris、钠 Sodium、实体剔除、`,
-    '  ImmediatelyFast、Colorwheel、Searchables、IMBlocker、Controlling、MouseTweaks）',
+    `- ${serverModCount} 个服务端模组（客户端 ${manifest.mods.length} 个中剔除 ${clientOnlyCount} 个纯客户端模组：Iris、钠 Sodium、实体剔除、`,
+    '  ImmediatelyFast、Colorwheel、Searchables、IMBlocker、Controlling、MouseTweaks、GGTU、Reflex、兼容补丁）',
     `- 与客户端 ${version} 一致的 config/ 与 kubejs/`,
     '',
     '【环境要求】',
@@ -403,7 +412,7 @@ async function main() {
     const notes = [
       body,
       '',
-      `- 模组总数 ${manifest.mods.length}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链），安装时自动下载`,
+      `- 模组总数 ${manifest.mods.length}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链${pack.bundledMods ? ` + ${pack.bundledMods} 个整合包自带` : ''}），安装时自动下载`,
       `- 服务器版 ${serverZipName}：NeoForge ${nfVer} + ${serverModCount} 个服务端模组（剔除 ${clientOnlyCount} 个纯客户端模组），解压后运行 run.bat / run.sh 开服，需 Java 21，默认 4G 内存`,
       `- 依赖：Minecraft ${mcVer} + NeoForge ${nfVer}`,
       `- SHA1：\`${mrpackSha1}\``,
@@ -416,7 +425,7 @@ async function main() {
     const notes = [
       `重生之搞机之王 v${version} 正式版`,
       '',
-      `- 模组总数 ${manifest.mods.length}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链），安装时自动下载`,
+      `- 模组总数 ${manifest.mods.length}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链${pack.bundledMods ? ` + ${pack.bundledMods} 个整合包自带` : ''}），安装时自动下载`,
       `- 服务器版 ${serverZipName}：NeoForge ${nfVer} + ${serverModCount} 个服务端模组（剔除 ${clientOnlyCount} 个纯客户端模组），解压后运行 run.bat / run.sh 开服，需 Java 21，默认 4G 内存`,
       `- 依赖：Minecraft ${mcVer} + NeoForge ${nfVer}`,
       `- SHA1：\`${mrpackSha1}\``,

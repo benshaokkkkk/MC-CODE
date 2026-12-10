@@ -1,17 +1,17 @@
 {
   "name": "重生之搞机之王",
-  "versionId": "1.4.1",
+  "versionId": "1.4.2",
   "game": "minecraft",
   "dependencies": {
     "minecraft": "1.21.1",
     "neoforge": "21.1.268"
   },
   "summary": "以机械动力（Create 6.0.10）为核心的 NeoForge 1.21.1 整合包",
-  "modCount": 62,
-  "modrinthMods": 55,
+  "modCount": 65,
+  "modrinthMods": 57,
   "curseforgeMods": 6,
-  "bundledMods": 0,
-  "artifact": "chongsheng-gaoji-zhiwang-1.4.1.mrpack",
+  "bundledMods": 1,
+  "artifact": "chongsheng-gaoji-zhiwang-1.4.2.mrpack",
   "resourcepacks": [],
   "githubMods": 1
 }

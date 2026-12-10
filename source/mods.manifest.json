@@ -695,6 +695,42 @@
       "url": "https://cdn.modrinth.com/data/owUiXPam/versions/OwxZJkGR/CreeperFirework-neoforge-2.2.0.jar",
       "slug": "creeper-firework",
       "manifestName": "CreeperFirework-neoforge-2.2.0.jar"
+    },
+    {
+      "name": "GGTU 超分辨率与插帧",
+      "file": "mods/NeoForgeGGTU-1.2.4+mc1.21.1.jar",
+      "originalName": "NeoForgeGGTU-1.2.4+mc1.21.1.jar",
+      "sha1": "c7f04207659ab1a313df7a4204b9e1555eb1c85b",
+      "size": 3023444,
+      "source": "modrinth",
+      "project": "yUGpMO4t",
+      "version": "1.2.4+mc1.21.1",
+      "url": "https://cdn.modrinth.com/data/yUGpMO4t/versions/uDBJlPvC/NeoForgeGGTU-1.2.4%2Bmc1.21.1.jar",
+      "slug": "ggtu",
+      "manifestName": "NeoForgeGGTU-1.2.4+mc1.21.1.jar"
+    },
+    {
+      "name": "Reflex 低延迟",
+      "file": "mods/reflex-neoforge-1.1.6+1.21.1.jar",
+      "originalName": "reflex-neoforge-1.1.6+1.21.1.jar",
+      "sha1": "14352ed6989d2b0145181765a3cc94098435972b",
+      "size": 43484,
+      "source": "modrinth",
+      "project": "WTVzusYD",
+      "version": "1.1.6+neoforge-1.21.1",
+      "url": "https://cdn.modrinth.com/data/WTVzusYD/versions/yHFZo7nz/reflex-neoforge-1.1.6%2B1.21.1.jar",
+      "slug": "reflex-antilag",
+      "manifestName": "reflex-neoforge-1.1.6+1.21.1.jar"
+    },
+    {
+      "name": "兼容补丁（整合包自带）",
+      "file": "bundled/cszw_compat-1.0.0.jar",
+      "originalName": "cszw_compat-1.0.0.jar",
+      "sha1": "15963bf15e0506d8b2bf612b64e3ab26f2bc0feb",
+      "size": 15115,
+      "source": "bundled",
+      "version": "1.0.0",
+      "manifestName": "cszw_compat-1.0.0.jar"
     }
   ]
 }
