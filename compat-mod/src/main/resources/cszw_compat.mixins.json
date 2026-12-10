@@ -1,0 +1,9 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "top.webtools.cszw.compat.mixin",
+  "plugin": "top.webtools.cszw.compat.CompatPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ReflexSchedulerMixin", "IMManagerMixin", "LinuxKeyMonitorMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

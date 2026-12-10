@@ -1,0 +1,5 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: cszw_compat
+Implementation-Title: cszw_compat
+Implementation-Version: 1.0.0
+
