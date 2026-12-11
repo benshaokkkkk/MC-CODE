@@ -360,5 +360,13 @@
   "jei.config.client.ingredientList.compactInventoryEffects": "按需紧凑显示物品栏状态效果",
   "jei.config.client.ingredientList.compactInventoryEffects.description": "当完整状态条会与 JEI 重叠时，使用紧凑的状态效果图标。禁用后，改为让 JEI 避开完整状态条。",
   "jei.config.client.ingredientList.compactInventoryEffects.value.true.description": "仅当状态效果与 JEI 重叠时紧凑显示。",
-  "jei.config.client.ingredientList.compactInventoryEffects.value.false.description": "让 Minecraft 自行选择状态效果条的大小。"
+  "jei.config.client.ingredientList.compactInventoryEffects.value.false.description": "让 Minecraft 自行选择状态效果条的大小。",
+  "jei.config.client.sorting.ingredientTypeSortOrder.value": "%s（%s）",
+  "jei.config.client.sorting.recipeCategorySortOrder.value": "%s：%s",
+  "jei.key.command.short": "命令",
+  "jei.key.command.tiny": "命令",
+  "jei.key.modifier.alt": "ALT",
+  "jei.key.modifier.command": "CMD",
+  "jei.key.modifier.control": "CTRL",
+  "jei.key.modifier.shift": "SHIFT"
 }

@@ -11,5 +11,14 @@
   "create.keyinfo.alt_modifier": "Alt 修饰键",
   "create.keyinfo.ctrl_modifier": "Ctrl 修饰键",
   "create.keyinfo.shift_modifier": "Shift 修饰键",
-  "tag.item.c.foods.dough.wheat": "小麦面团"
+  "tag.item.c.foods.dough.wheat": "小麦面团",
+  "create.schematic.tool.flip.description.2": "",
+  "create.schematic.tool.flip.description.3": "",
+  "create.schematic.tool.move.description.2": "",
+  "create.schematic.tool.move.description.3": "",
+  "create.schematic.tool.move_y.description.2": "",
+  "create.schematic.tool.move_y.description.3": "",
+  "create.schematic.tool.print.description.3": "",
+  "create.schematic.tool.rotate.description.2": "",
+  "create.schematic.tool.rotate.description.3": ""
 }

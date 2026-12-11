@@ -322,5 +322,7 @@
   "gui.xaero_pac_add_claiming_anchor": "添加认领锚点",
   "gui.xaero_pac_remove_claiming_anchor": "移除认领锚点",
   "gui.xaero_pac_remove_claiming_anchor_confirm_line1": "移除以下认领锚点及其范围内的所有认领？",
-  "gui.xaero_pac_remove_claiming_anchor_confirm_line2": "此操作无法撤销！锚点区块：%1$s"
+  "gui.xaero_pac_remove_claiming_anchor_confirm_line2": "此操作无法撤销！锚点区块：%1$s",
+  "gui.xaero_wm_unit_ms": "毫秒",
+  "gui.xaero_wm_unit_s": "秒"
 }

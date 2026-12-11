@@ -140,5 +140,6 @@
   "ftbquests.event.move_chapter_across": "移动 %s '%s' -> %s '%s'",
   "ftbquests.event.move_object": "移动 %s '%s' %s",
   "ftbquests.event.move_movable": "移动 %s '%s'",
-  "ftbquests.event.update_translation": "更新翻译 %s %s '%s'"
+  "ftbquests.event.update_translation": "更新翻译 %s %s '%s'",
+  "ftbquests.reward.ftbquests.currency.title": "§e⬤§r %s"
 }

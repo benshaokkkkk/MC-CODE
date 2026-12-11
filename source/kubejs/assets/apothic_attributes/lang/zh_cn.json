@@ -1,0 +1,6 @@
+{
+  "attribute.name.generic.gravity.desc": "朝向地面的加速度，单位为方块/秒²",
+  "attribute.name.generic.step_height.desc": "无需跳跃即可迈上的方块高度。",
+  "attribute.name.player.block_interaction_range.desc": "你能与方块互动的距离，单位为方块。",
+  "attribute.name.player.entity_interaction_range.desc": "你能与实体互动的距离，单位为方块。"
+}

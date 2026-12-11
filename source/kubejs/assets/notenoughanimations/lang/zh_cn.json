@@ -1,0 +1,4 @@
+{
+  "text.nea.enable.holdupLockToFP": "锁定举起效果至第一人称",
+  "text.nea.enable.holdupLockToFP.tooltip": "将举起效果锁定在第一人称视角，不应用于任何第三人称视角。"
+}
