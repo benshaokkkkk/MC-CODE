@@ -3,7 +3,7 @@
 # 用法：bash compat-mod/build.sh   产物：source/bundled/cszw_compat-<版本>.jar
 set -euo pipefail
 cd "$(dirname "$0")"
-VER=1.0.0
+VER=1.0.1
 LIB=.libs; mkdir -p "$LIB"
 get() { [ -s "$LIB/$2" ] || curl -sfL -o "$LIB/$2" "$1"; }
 get https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/sponge-mixin-0.16.4+mixin.0.8.7.jar sponge-mixin.jar

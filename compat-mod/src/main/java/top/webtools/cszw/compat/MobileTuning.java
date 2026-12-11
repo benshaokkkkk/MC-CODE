@@ -33,6 +33,8 @@ public final class MobileTuning {
             m.put("entityDistanceScaling", "0.75");
             m.put("mipmapLevels", "2");
             if (setKeys(options, ":", m)) done.add("渲染距离 6、帧率上限 60、流畅画质");
+            // 生物动画材质包（Fresh Animations）在手机上很吃性能，先关掉，想要可以在游戏里再打开
+            if (setKeys(options, ":", Map.of("resourcePacks", "[\"vanilla\",\"mod_resources\"]"))) done.add("关闭生物动画材质包");
         }
 
         Files.createDirectories(marker.getParent());
