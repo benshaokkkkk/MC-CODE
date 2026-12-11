@@ -13,7 +13,7 @@ kubejs/              KubeJS 脚本与资源
   startup_scripts/   启动脚本
 shaderpacks/         光影设置存根（光影 zip 本体不随包分发）
 options.txt          游戏内设置
-mods.manifest.json   模组清单（56 个，含 SHA1 / 下载地址）
+mods.manifest.json   模组清单（125 个模组 + 1 个材质包，含 SHA1 / 下载地址）
 pack.json            整合包元数据（版本、加载器、材质包清单）
 ```
 
@@ -22,7 +22,8 @@ pack.json            整合包元数据（版本、加载器、材质包清单�
 | 字段 | 说明 |
 |---|---|
 | `name` | 模组中文名（无中文别名的用原文件名） |
-| `file` | 安装后路径，如 `mods/xxx.jar` |
+| `file` | 安装后路径，如 `mods/xxx.jar`；材质包写 `resourcepacks/xxx.zip` |
+| `side` | 可选：`client` 只装客户端（不进服务器版），`server` 只进服务器版 |
 | `originalName` | 清理后的原始文件名（不含中文前缀） |
 | `sha1` / `size` | 文件校验值 |
 | `source` | `modrinth` / `curseforge` / `github`（安装时自动下载）或 `bundled`（打进 overrides） |
@@ -31,13 +32,13 @@ pack.json            整合包元数据（版本、加载器、材质包清单�
 ## 重新打包成 mrpack
 
 1. 按 `mods.manifest.json` 生成 `modrinth.index.json`（文件名统一用 `originalName`，不带中文前缀）
-2. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`，本版无）
+2. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`，源码见仓库根目录 `compat-mod/`）
 3. 把 `modrinth.index.json` 和 `overrides/` 一起 zip 成 `.mrpack`（zip 内路径用 `/`，`modrinth.index.json` 必须在根目录）
 
 ## 未包含
 
 - 存档、日志、崩溃报告
-- 材质包（`options.txt` 的 `resourcePacks` 保持 `[""]`，需自行放入 `resourcepacks/`）
+- 材质包 zip 本体（只在清单里登记 Modrinth 下载地址，安装时自动下载；当前为 Fresh Animations）
 - Complementary Reimagined r5.10 光影 zip 本体（`shaderpacks/` 内仅保留设置存根，光影请自行下载放入）
 - 原版客户端 jar（启动器自动下载）
 

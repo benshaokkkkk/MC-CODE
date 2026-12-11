@@ -10,19 +10,23 @@
 
 **Minecraft 1.21.1 · NeoForge 21.1.268 · 以 Create 6.0.10 为核心**
 
-**65 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · 言出法随 AI 同伴**
+**125 个模组 · 机械动力及 20+ 附属 · 铁魔法 / 神化 / 灾变 Boss · 应用能源 2 与精妙存储 · 森罗物语酒馆美食线 · FTB 任务系统 · 言出法随 AI 同伴**
 
 </div>
 
 ## 下载安装
 
-在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.2.mrpack`（或测试版 `…-1.3.0-yp.mrpack`），**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
+在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.5.0.mrpack`（或测试版 `…-1.3.0-yp.mrpack`），**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
 
-**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 53 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
+**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.5.0-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 100 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，默认分配 6G 内存；语音聊天需放行 UDP 24454 端口。详见包内《开服说明.txt》。
+
+**电脑配置**：模组较多，启动器里给游戏分配 **至少 6G 内存，推荐 8G**，第一次进游戏会比较慢。
 
 首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。6 个模组（FTB Library、FTB Ultimine 连锁破坏、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
 
 ## 手机游玩（安卓）
+
+> ⚠️ 1.5.0 起模组数量翻倍（125 个，含灾变等大型模组），**手机基本带不动**，只建议 12G 以上内存的高端机尝试。
 
 可以用 **FCL** 或 **Zalith Launcher 2** 导入 `.mrpack` 游玩，注意：
 
@@ -31,7 +35,7 @@
 3. 整合包自带的「兼容补丁」会自动识别手机：
    - 自动停用 Reflex（手机渲染器不支持它需要的 GPU 计时功能）
    - 让输入法冲突修复（IMBlocker）改用空实现，避免点开聊天框闪退
-   - 第一次启动时自动关闭光影、渲染距离调到 6、帧率上限 60
+   - 第一次启动时自动关闭光影和生物动画材质包、渲染距离调到 6、帧率上限 60
 4. GGTU 在手机显卡上会自动关闭，不用管
 5. 光影在手机上基本跑不动，iterationT 更别开
 6. 还是闪退的话，可以把 `mods/` 里的 `reflex-neoforge-…`、`NeoForgeGGTU-…`、`IMBlocker-…` 三个文件删掉（都是电脑端的优化件，删了不影响存档和联机）
@@ -45,7 +49,7 @@
 - `options.txt` — 游戏设置
 - `PCL/` — PCL 启动器实例元数据
 - `shaderpacks/` — 光影设置存根（光影 zip 不随包分发）
-- `mods.manifest.json` — 65 个模组的清单、校验值与下载地址
+- `mods.manifest.json` — 125 个模组 + 1 个材质包的清单、校验值与下载地址
 - `bundled/` — 整合包自带的模组 jar（兼容补丁，源码见 [`compat-mod/`](compat-mod/)）
 - `pack.json` — 版本、加载器、包图标
 
@@ -53,11 +57,30 @@
 
 ## 内容
 
-- 65 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
+- 125 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
+- 1.5.0 并入「齿轮与星穹」的全部模组：铁魔法、神化（Apotheosis）、灾变 / 混沌之生 / 地牢崛起 / YUNG 系列结构、更好的战斗 + 简单剑、神器、应用能源 2、精妙背包 / 存储、储物抽屉、机械动力附属电力 / 蒸汽与铁路 / 装饰 / 附魔工业、传送石碑、Lootr、简单语音聊天、动态光源、声音物理、钠附加等
+- 默认启用 **Fresh Animations** 生物动画材质包（需要的 EMF / ETF 模组已带）
 - 光影 zip 本体不随包分发（需自行下载放入 `shaderpacks/`）：
   - Complementary Reimagined r5.10（设置已含）
   - iterationT 3.2（作者 Tahnass，官方下载 <https://www.minegraph.cn/shaderpacks/12>；画面很好但很吃显卡，建议配合 GGTU 使用，不支持 Mac）
 - KubeJS 网页服务保持关闭（安全加固）
+
+## 1.5.0 更新说明
+
+- **并入「齿轮与星穹」整合包的全部模组**：新增 60 个模组 + 1 个材质包，模组总数 125 个
+  - 魔法与战斗：铁魔法、神化（含附魔 / 属性 / 刷怪笼）、神器、更好的战斗、简单剑、灾变、混沌之生
+  - 探险与结构：Terralith 新地形、地牢崛起、YUNG 更好的地牢 / 要塞 / 下界要塞、Lootr、传送石碑
+  - 机械动力附属：附属电力、蒸汽与铁路、装饰、附魔工业、切片骰子、精妙存储 / 背包联动
+  - 存储物流：应用能源 2、精妙背包、精妙存储、储物抽屉、汤姆的简易存储
+  - 体验：简单语音聊天、动态光源、声音物理、脚步声、细微效果、更多第一人称动画、附魔描述、一键整理、钠附加 / 钠选项界面
+  - 服务器优化：ServerCore（只在服务器版里）
+- **默认启用 Fresh Animations 生物动画材质包**（Modrinth 自动下载，EMF / ETF 已带）
+- **汉化跟上**：并入齿轮与星穹的汉化补丁，新增 41 个模组、3420 条中文，只补模组缺的条目
+- 调整：钠改用和 Iris 1.8.14-beta.1 官方配套的 0.8.13；实体剔除、mezz_config 小版本更新
+- 去重：查配方只保留 JEI（不装 EMI）；YUNG's API 沿用原来的版本
+- 兼容补丁 1.0.1：手机首次启动时也会关掉生物动画材质包
+- 服务器版默认内存改为 6G，开服说明里补充语音聊天端口
+- 齿轮与星穹自带的任务书、KubeJS 配方和规则、自研模组、自制光影这次没有搬，任务书仍是本整合包原来的
 
 ## 1.4.2 更新说明
 
@@ -141,7 +164,8 @@
 
 - 提交信息用中文，格式为「类型：描述」，类型包括：`新增` / `修复` / `调整` / `清理` / `文档` / `打包`
 - 一次提交只做一件事；打包发版单独提交
-- 材质包不随包分发：`pack.json` 的 resourcepacks 保持 `[]`、`options.txt` 的 resourcePacks 保持 `[""]`
+- 材质包只用 Modrinth 上能直接下载的（写进 `mods.manifest.json`，`file` 以 `resourcepacks/` 开头），安装时自动下载，不把 zip 放进仓库；`pack.json` 的 resourcepacks 与 `options.txt` 的 resourcePacks 保持一致
+- 清单里可用 `side` 字段：`"client"` 只装客户端（不进服务器版），`"server"` 只进服务器版
 
 ### 宣传站自动同步（无需手工维护）
 
