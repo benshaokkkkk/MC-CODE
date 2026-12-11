@@ -11,6 +11,23 @@ const MODS_CACHE = path.join(WORK_DIR, 'mods_cache');
 
 const CLIENT_ONLY_RE = /^(iris|sodium|entityculling|ImmediatelyFast|colorwheel|Searchables|IMBlocker|Controlling|MouseTweaks|NeoForgeGGTU|reflex-neoforge|cszw_compat)-/i;
 
+// 清单里可以用 side 字段标记：side: "client" 仅客户端（不进服务器版），side: "server" 仅服务器（不进 mrpack）
+function isClientOnly(mod) {
+  return mod.side === 'client' || CLIENT_ONLY_RE.test(mod.manifestName || mod.originalName);
+}
+function isServerOnly(mod) {
+  return mod.side === 'server';
+}
+// 文件所在目录：mods / resourcepacks / shaderpacks（bundled 一律放 mods）
+function targetDir(mod) {
+  if (mod.source === 'bundled') return 'mods';
+  const dir = path.posix.dirname(mod.file || '');
+  return ['mods', 'resourcepacks', 'shaderpacks'].includes(dir) ? dir : 'mods';
+}
+function isModFile(mod) {
+  return targetDir(mod) === 'mods';
+}
+
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
 }
@@ -92,7 +109,7 @@ async function resolveModrinth(mod) {
     manifestName: mod.originalName,
     // 真实文件名可能与清单里写的不一致，以 Modrinth 为准
     originalName: file.filename,
-    file: `mods/${file.filename}`,
+    file: `${targetDir(mod)}/${file.filename}`,
     version: match.version_number,
     url: file.url,
     sha1: (file.hashes && file.hashes.sha1 ? file.hashes.sha1 : '').toLowerCase(),
@@ -197,6 +214,9 @@ async function main() {
   console.log(`Building ${pack.name} v${version} (MC ${mcVer}, NeoForge ${nfVer}, ${manifest.mods.length} mods)...`);
 
   manifest.mods = await resolveAllMods(manifest.mods);
+  const modTotal = manifest.mods.filter(isModFile).length;
+  const resourcepackTotal = manifest.mods.filter((m) => targetDir(m) === 'resourcepacks').length;
+  const serverOnlyCount = manifest.mods.filter(isServerOnly).length;
   const downloaded = await downloadAllMods(manifest.mods);
 
   // 1. Build .mrpack
@@ -213,12 +233,13 @@ async function main() {
 
   const indexFiles = [];
   for (const item of downloaded) {
+    if (isServerOnly(item.mod)) continue;
     if (item.mod.source === 'bundled') {
       ensureDir(path.join(overridesDir, 'mods'));
       fs.copyFileSync(item.filePath, path.join(overridesDir, 'mods', item.mod.originalName));
     } else {
       indexFiles.push({
-        path: `mods/${item.mod.originalName}`,
+        path: `${targetDir(item.mod)}/${item.mod.originalName}`,
         hashes: {
           sha1: item.sha1,
           sha512: item.sha512,
@@ -269,8 +290,10 @@ async function main() {
   ensureDir(serverModsDir);
   let serverModCount = 0;
   let clientOnlyCount = 0;
+  const clientOnlyNames = [];
   for (const item of downloaded) {
-    if (CLIENT_ONLY_RE.test(item.mod.manifestName || item.mod.originalName)) { clientOnlyCount++; continue; }
+    if (!isModFile(item.mod)) continue;
+    if (isClientOnly(item.mod)) { clientOnlyCount++; clientOnlyNames.push(item.mod.name); continue; }
     fs.copyFileSync(item.filePath, path.join(serverModsDir, item.mod.originalName));
     serverModCount++;
   }
@@ -291,10 +314,10 @@ async function main() {
   fs.writeFileSync(
     path.join(serverDir, 'user_jvm_args.txt'),
     [
-      '# Xmx = max memory, Xms = initial memory. Recommended: 4G+ (6G for 4+ players)',
-      '# 内存设置：-Xmx 为最大内存，-Xms 为初始内存。建议 4G 起，4 人以上可改 6G',
-      '-Xmx4G',
-      '-Xms2G',
+      '# Xmx = max memory, Xms = initial memory. Recommended: 6G+ (8G for 4+ players)',
+      '# 内存设置：-Xmx 为最大内存，-Xms 为初始内存。建议 6G 起，4 人以上可改 8G',
+      '-Xmx6G',
+      '-Xms3G',
       '',
     ].join('\n')
   );
@@ -362,13 +385,13 @@ async function main() {
     '',
     '【包含内容】',
     `- NeoForge ${nfVer} 服务端（已预装，libraries/ 齐全，开服无需联网下载）`,
-    `- ${serverModCount} 个服务端模组（客户端 ${manifest.mods.length} 个中剔除 ${clientOnlyCount} 个纯客户端模组：Iris、钠 Sodium、实体剔除、`,
-    '  ImmediatelyFast、Colorwheel、Searchables、IMBlocker、Controlling、MouseTweaks、GGTU、Reflex、兼容补丁）',
+    `- ${serverModCount} 个服务端模组（客户端 ${modTotal} 个中剔除 ${clientOnlyCount} 个纯客户端模组，${serverOnlyCount} 个仅服务器的优化模组只在这里）`,
+    `  剔除的客户端模组：${clientOnlyNames.join('、')}`,
     `- 与客户端 ${version} 一致的 config/ 与 kubejs/`,
     '',
     '【环境要求】',
     '- Java 21（必须是 21，推荐 Adoptium Temurin 21 / Microsoft OpenJDK 21）',
-    '- 内存：默认分配 4G（user_jvm_args.txt 中修改 -Xmx）',
+    '- 内存：默认分配 6G（user_jvm_args.txt 中修改 -Xmx），模组较多，不建议低于 6G',
     '',
     '【开服步骤】',
     '1. 解压到任意英文路径（路径不要带中文和空格最稳）',
@@ -386,7 +409,8 @@ async function main() {
     '  如果朋友们用离线 / 第三方登录进不来，可改为 online-mode=false',
     '  （注意：关闭后任何人可冒名进入，建议同时开启白名单 white-list=true）',
     '- 加管理员：控制台输入  op 玩家名',
-    '- 内存：编辑 user_jvm_args.txt 中的 -Xmx4G / -Xms2G',
+    '- 内存：编辑 user_jvm_args.txt 中的 -Xmx6G / -Xms3G',
+    '- 语音聊天：简单语音聊天需要放行 UDP 24454 端口（云服务器记得在安全组里开）',
     '',
     '【说明】',
     '- 开服即表示同意 Minecraft EULA（https://aka.ms/MinecraftEULA），eula.txt 已预设为 true',
@@ -412,8 +436,8 @@ async function main() {
     const notes = [
       body,
       '',
-      `- 模组总数 ${manifest.mods.length}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链${pack.bundledMods ? ` + ${pack.bundledMods} 个整合包自带` : ''}），安装时自动下载`,
-      `- 服务器版 ${serverZipName}：NeoForge ${nfVer} + ${serverModCount} 个服务端模组（剔除 ${clientOnlyCount} 个纯客户端模组），解压后运行 run.bat / run.sh 开服，需 Java 21，默认 4G 内存`,
+      `- 模组总数 ${modTotal}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链${pack.bundledMods ? ` + ${pack.bundledMods} 个整合包自带` : ''}）${resourcepackTotal ? `，另含 ${resourcepackTotal} 个材质包` : ''}，安装时自动下载`,
+      `- 服务器版 ${serverZipName}：NeoForge ${nfVer} + ${serverModCount} 个服务端模组（剔除 ${clientOnlyCount} 个纯客户端模组），解压后运行 run.bat / run.sh 开服，需 Java 21，默认 6G 内存`,
       `- 依赖：Minecraft ${mcVer} + NeoForge ${nfVer}`,
       `- SHA1：\`${mrpackSha1}\``,
       `- 服务器版 SHA1：\`${serverSha1}\``,
@@ -425,8 +449,8 @@ async function main() {
     const notes = [
       `重生之搞机之王 v${version} 正式版`,
       '',
-      `- 模组总数 ${manifest.mods.length}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链${pack.bundledMods ? ` + ${pack.bundledMods} 个整合包自带` : ''}），安装时自动下载`,
-      `- 服务器版 ${serverZipName}：NeoForge ${nfVer} + ${serverModCount} 个服务端模组（剔除 ${clientOnlyCount} 个纯客户端模组），解压后运行 run.bat / run.sh 开服，需 Java 21，默认 4G 内存`,
+      `- 模组总数 ${modTotal}（${pack.modrinthMods} 个 Modrinth + ${pack.curseforgeMods} 个 CurseForge 直链 + ${pack.githubMods || 0} 个 GitHub Releases 直链${pack.bundledMods ? ` + ${pack.bundledMods} 个整合包自带` : ''}）${resourcepackTotal ? `，另含 ${resourcepackTotal} 个材质包` : ''}，安装时自动下载`,
+      `- 服务器版 ${serverZipName}：NeoForge ${nfVer} + ${serverModCount} 个服务端模组（剔除 ${clientOnlyCount} 个纯客户端模组），解压后运行 run.bat / run.sh 开服，需 Java 21，默认 6G 内存`,
       `- 依赖：Minecraft ${mcVer} + NeoForge ${nfVer}`,
       `- SHA1：\`${mrpackSha1}\``,
       `- 服务器版 SHA1：\`${serverSha1}\``,
