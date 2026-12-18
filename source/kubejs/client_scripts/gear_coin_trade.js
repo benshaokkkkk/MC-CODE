@@ -1,6 +1,7 @@
 // 齿轮币交易：客户端商店界面与商品详情。商品与分类从 kubejs/config/gear_coin_trade.json 读取。
 // V 打开商店；Esc 从详情返回商店，再按 Esc 关闭商店。
-
+// Keep declarations file-local so client/server script scopes cannot redeclare shared names.
+(function () {
 let gearShopOpen = false;
 let gearShopBalance = 0;
 let gearShopSelectedTab = 0;
@@ -23,8 +24,8 @@ const GearShopKeyInput = Java.loadClass('net.neoforged.neoforge.client.event.Inp
 
 let gearShopCatalog = { walletKey: 'cszwGearCoins', categories: [] };
 try {
-  const loadedCatalog = JsonIO.read('kubejs/config/gear_coin_trade.json');
-  if (loadedCatalog && loadedCatalog.categories) gearShopCatalog = loadedCatalog;
+  const gearShopClientCatalogData = JsonIO.read('kubejs/config/gear_coin_trade.json');
+  if (gearShopClientCatalogData && gearShopClientCatalogData.categories) gearShopCatalog = gearShopClientCatalogData;
 } catch (error) {
   console.error('[齿轮币交易] 无法读取商品配置: ' + error);
 }
@@ -172,10 +173,6 @@ function sendGearShopTrade() {
   gearShopPending = true;
   mc.player.sendData('cszw_shop_trade_request', data);
 }
-
-KeyBindEvents.registry(event => {
-  event.register('gear_shop', 'KEY_V').inGame();
-});
 
 KeyBindEvents.pressed('gear_shop', event => {
   if (!event.player || gearShopOpen) return;
@@ -437,3 +434,4 @@ ClientEvents.loggedOut(() => {
   gearShopToast = '';
   gearShopToastTicks = 0;
 });
+})();

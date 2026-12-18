@@ -1,14 +1,15 @@
 // 齿轮币交易：玩家专属虚拟钱包与服务端权威交易逻辑。
 // 钱包存于每个玩家自己的 KubeJS persistentData，不使用全局共享余额，也不是可持有物品。
-
+// Keep declarations local to avoid collisions with client script globals.
+(function () {
 const GearShopCompoundTag = Java.loadClass('net.minecraft.nbt.CompoundTag');
 let gearShopWalletKey = 'cszwGearCoins';
 
 let gearShopServerCatalog = { categories: [] };
 try {
-  const loadedCatalog = JsonIO.read('kubejs/config/gear_coin_trade.json');
-  if (loadedCatalog && loadedCatalog.categories) gearShopServerCatalog = loadedCatalog;
-  if (loadedCatalog && loadedCatalog.walletKey) gearShopWalletKey = String(loadedCatalog.walletKey);
+  const gearShopServerCatalogData = JsonIO.read('kubejs/config/gear_coin_trade.json');
+  if (gearShopServerCatalogData && gearShopServerCatalogData.categories) gearShopServerCatalog = gearShopServerCatalogData;
+  if (gearShopServerCatalogData && gearShopServerCatalogData.walletKey) gearShopWalletKey = String(gearShopServerCatalogData.walletKey);
 } catch (error) {
   console.error('[齿轮币交易] 无法读取商品配置: ' + error);
 }
@@ -159,3 +160,4 @@ NetworkEvents.dataReceived('cszw_shop_trade_request', event => {
 
   sendGearShopTradeResponse(player, false, '交易类型无效');
 });
+})();

@@ -5,7 +5,8 @@
 
 ## 系统组成
 
-- `source/kubejs/client_scripts/gear_coin_trade.js`：V 键开关、商店列表、商品详情、数量输入、余额/不足提示、Esc 逐层退出。
+- `source/kubejs/startup_scripts/gear_coin_trade.js`：仅在客户端启动阶段注册 V 按键。
+- `source/kubejs/client_scripts/gear_coin_trade.js`：V 键处理、商店列表、商品详情、数量输入、余额/不足提示、Esc 逐层退出。
 - `source/kubejs/server_scripts/gear_coin_trade.js`：服务端权威余额与交易处理。客户端只提交商品 ID 和数量；价格、库存扣除和结算均由服务端核验。
 - `source/kubejs/config/gear_coin_trade.json`：分类、展示名、物品 ID、交易方向和单价。后续调整商品优先改此文件。
 - `source/kubejs/assets/kubejs/textures/item/gear_coin.png`：透明背景齿轮币图案。它目前只是贴图，不是玩家可持有物品。
