@@ -48,7 +48,7 @@ mouseSensitivity:0.5
 damageTiltStrength:1.0
 highContrast:false
 narratorHotkey:true
-resourcePacks:["vanilla","mod_resources","file/!!§r§f§l 零雾构想 v5003 §7- 2025-10-02 §0.zip","file/§cCozyUI§b+ §7v1.10 §0.zip","file/cym create PBR §a2026.11.24.zip","file/cym create PBR武器工具 拓展.zip"]
+resourcePacks:[""]
 incompatibleResourcePacks:[]
 lastServer:
 lang:zh_cn

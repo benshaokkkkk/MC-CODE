@@ -1,0 +1,161 @@
+// 齿轮币交易：玩家专属虚拟钱包与服务端权威交易逻辑。
+// 钱包存于每个玩家自己的 KubeJS persistentData，不使用全局共享余额，也不是可持有物品。
+
+const GearShopCompoundTag = Java.loadClass('net.minecraft.nbt.CompoundTag');
+let gearShopWalletKey = 'cszwGearCoins';
+
+let gearShopServerCatalog = { categories: [] };
+try {
+  const loadedCatalog = JsonIO.read('kubejs/config/gear_coin_trade.json');
+  if (loadedCatalog && loadedCatalog.categories) gearShopServerCatalog = loadedCatalog;
+  if (loadedCatalog && loadedCatalog.walletKey) gearShopWalletKey = String(loadedCatalog.walletKey);
+} catch (error) {
+  console.error('[齿轮币交易] 无法读取商品配置: ' + error);
+}
+
+const gearShopServerProducts = {};
+for (const category of (gearShopServerCatalog.categories || [])) {
+  for (const product of (category.products || [])) {
+    if (!product || !product.id || !product.item || !product.mode) continue;
+    const price = Math.floor(Number(product.price));
+    if (!Number.isSafeInteger(price) || price <= 0) continue;
+    gearShopServerProducts[String(product.id)] = {
+      id: String(product.id),
+      item: String(product.item),
+      mode: String(product.mode),
+      price
+    };
+  }
+}
+
+function getPlayerGearCoins(player) {
+  return Math.max(0, player.persistentData.getInt(GearShopWalletKey));
+}
+
+function setPlayerGearCoins(player, amount) {
+  const safeAmount = Math.max(0, Math.min(2147483647, Math.floor(Number(amount) || 0)));
+  player.persistentData.putInt(GearShopWalletKey, safeAmount);
+  return safeAmount;
+}
+
+function sendGearShopBalance(player) {
+  const response = new GearShopCompoundTag();
+  response.putInt('balance', getPlayerGearCoins(player));
+  player.sendData('cszw_shop_balance', response);
+}
+
+function sendGearShopTradeResponse(player, ok, message) {
+  const response = new GearShopCompoundTag();
+  response.putInt('balance', getPlayerGearCoins(player));
+  response.putBoolean('ok', Boolean(ok));
+  response.putString('message', String(message || ''));
+  player.sendData('cszw_shop_trade_response', response);
+}
+
+function countPlayerItem(player, itemId) {
+  const inventory = player.inventory;
+  let total = 0;
+  for (let slot = 0; slot < 36; slot++) {
+    const stack = inventory.getItem(slot);
+    if (stack && !stack.isEmpty() && String(stack.id) === itemId) total += stack.count;
+  }
+  return total;
+}
+
+function removePlayerItems(player, itemId, amount) {
+  const inventory = player.inventory;
+  let remaining = amount;
+  for (let slot = 0; slot < 36 && remaining > 0; slot++) {
+    const stack = inventory.getItem(slot);
+    if (!stack || stack.isEmpty() || String(stack.id) !== itemId) continue;
+    const removeCount = Math.min(remaining, stack.count);
+    inventory.removeItem(slot, removeCount);
+    remaining -= removeCount;
+  }
+  return remaining === 0;
+}
+
+NetworkEvents.dataReceived('cszw_shop_balance_request', event => {
+  if (!event.player) return;
+  sendGearShopBalance(event.player);
+});
+
+NetworkEvents.dataReceived('cszw_shop_trade_request', event => {
+  const player = event.player;
+  const request = event.data;
+  if (!player || !request) return;
+
+  const productId = request.getString('product');
+  const quantity = request.getInt('quantity');
+  const product = gearShopServerProducts[productId];
+
+  if (!product) {
+    sendGearShopTradeResponse(player, false, '商品信息无效');
+    return;
+  }
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 999) {
+    sendGearShopTradeResponse(player, false, '购买数量无效');
+    return;
+  }
+
+  const totalPrice = product.price * quantity;
+  if (!Number.isSafeInteger(totalPrice) || totalPrice > 2147483647) {
+    sendGearShopTradeResponse(player, false, '交易金额超出上限');
+    return;
+  }
+
+  if (product.mode === 'buy') {
+    const balance = getPlayerGearCoins(player);
+    if (balance < totalPrice) {
+      sendGearShopTradeResponse(player, false, '齿轮币不够');
+      return;
+    }
+
+    // 先扣除本玩家钱包余额，再将物品分成合法堆叠丢在玩家脚下。
+    setPlayerGearCoins(player, balance - totalPrice);
+    let remaining = quantity;
+    try {
+      while (remaining > 0) {
+        const stackCount = Math.min(64, remaining);
+        player.spawnAtLocation(Item.of(product.item, stackCount));
+        remaining -= stackCount;
+      }
+    } catch (error) {
+      setPlayerGearCoins(player, balance);
+      console.error('[齿轮币交易] 发放商品失败: ' + error);
+      sendGearShopTradeResponse(player, false, '商品发放失败，齿轮币已退回');
+      return;
+    }
+
+    sendGearShopTradeResponse(player, true, `购买成功：${quantity} 件，消费 ${totalPrice} 齿轮币`);
+    return;
+  }
+
+  if (product.mode === 'sell') {
+    const available = countPlayerItem(player, product.item);
+    if (available < quantity) {
+      sendGearShopTradeResponse(player, false, '物品数量不足');
+      return;
+    }
+
+    // 只有确认背包中有足量物品后才移除并结算到当前玩家自己的钱包。
+    if (!removePlayerItems(player, product.item, quantity)) {
+      sendGearShopTradeResponse(player, false, '物品扣除失败，交易未完成');
+      return;
+    }
+    const balance = getPlayerGearCoins(player);
+    if (balance > 2147483647 - totalPrice) {
+      // 极端情况下钱包到达整数上限时，返还刚才扣除的物品。
+      for (let remaining = quantity; remaining > 0; remaining -= 64) {
+        player.spawnAtLocation(Item.of(product.item, Math.min(64, remaining)));
+      }
+      sendGearShopTradeResponse(player, false, '齿轮币仓库已达上限');
+      return;
+    }
+    setPlayerGearCoins(player, balance + totalPrice);
+    sendGearShopTradeResponse(player, true, `出售成功：${quantity} 件，获得 ${totalPrice} 齿轮币`);
+    return;
+  }
+
+  sendGearShopTradeResponse(player, false, '交易类型无效');
+});

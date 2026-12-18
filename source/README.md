@@ -5,42 +5,69 @@
 ## 目录
 
 ```
+PCL/                 PCL 启动器实例元数据
 config/              模组配置（运行时生成，可改）
 kubejs/              KubeJS 脚本与资源
-  client_scripts/    客户端脚本
-  server_scripts/    服务端脚本
-  startup_scripts/   启动脚本
+  client_scripts/gear_coin_trade.js  齿轮币交易界面
+  server_scripts/gear_coin_trade.js  齿轮币钱包与交易逻辑
+  config/gear_coin_trade.json        商品分类与价格
+  startup_scripts/                   启动脚本
+shaderpacks/         光影设置存根（光影 zip 本体不随包分发）
 options.txt          游戏内设置
-mods.manifest.json   模组清单（41 个，含 SHA1 / 下载地址）
+mods.manifest.json   模组清单（65 个，含 SHA1 / 下载地址）
 pack.json            整合包元数据（版本、加载器、材质包清单）
 ```
+
+## 功能说明：齿轮币交易（1.4.3-yp）
+
+系统实现与测试步骤见 [`../docs/gear-coin-trade.md`](../docs/gear-coin-trade.md)。商品价格和分类单独配置在 `kubejs/config/gear_coin_trade.json`；客户端 UI 与服务端钱包/交易分别在 `client_scripts/gear_coin_trade.js`、`server_scripts/gear_coin_trade.js`。钱包绑定玩家 persistentData，不是可持有物品。
 
 ## mods.manifest.json
 
 | 字段 | 说明 |
 |---|---|
-| `name` | 文件名（含中文前缀） |
+| `name` | 模组中文名（无中文别名的用原文件名） |
 | `file` | 安装后路径，如 `mods/xxx.jar` |
-| `originalName` | 实例里带中文前缀的原始文件名 |
+| `originalName` | 清理后的原始文件名（不含中文前缀） |
 | `sha1` / `size` | 文件校验值 |
-| `source` | `modrinth` / `curseforge`（安装时自动下载）或 `bundled`（打进 overrides） |
+| `source` | `modrinth` / `curseforge` / `github`（安装时自动下载）或 `bundled`（打进 overrides） |
 | `project` / `version` / `url` | Modrinth 项目 ID、版本号、直链（CurseForge 条目 `project` / `version` 留空） |
 
 ## 重新打包成 mrpack
 
-1. 按 `mods.manifest.json` 生成 `modrinth.index.json`：
-   - `files` 收录模组条目，以及需要安装时自动下载的文件（如光影 `shaderpacks/*.zip`）
-2. `overrides/` 放入：`config/`、`kubejs/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`，本版无）
+1. 按 `mods.manifest.json` 生成 `modrinth.index.json`（文件名统一用 `originalName`，不带中文前缀）
+2. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`，本版无）
 3. 把 `modrinth.index.json` 和 `overrides/` 一起 zip 成 `.mrpack`（zip 内路径用 `/`，`modrinth.index.json` 必须在根目录）
 
 ## 未包含
 
 - 存档、日志、崩溃报告
-- 材质包（清单见 `pack.json` 的 `resourcepacks`，体积约 110 MB，需自行放入 `resourcepacks/`）
+- 材质包（`options.txt` 的 `resourcePacks` 保持 `[""]`，需自行放入 `resourcepacks/`）
+- Complementary Reimagined r5.10 光影 zip 本体（`shaderpacks/` 内仅保留设置存根，光影请自行下载放入）
 - 原版客户端 jar（启动器自动下载）
 
-## 本版说明（1.2.0-yp）
+## 本版说明（1.4.0）
 
-- 41 个模组全部走下载源（39 个 Modrinth + 2 个 CurseForge 的 FTB 模组），`bundledMods` 为 0
-- Complementary Reimagined r5.10 光影随包自动下载
-- 模组变动：新增「机械动力：鸡蛋产线」「机械动力：终极工厂」「Tectonic」「Lithostitched」；移除「机械动力：筛子」「机械动力：物品附加」「FerriteCore」「ModernFix」「Lithium」「ImmediatelyFast」「Colorwheel」「Clumps」「Polymorph」
+- 56 个模组全部走下载源（49 个 Modrinth + 6 个 CurseForge 直链 + 1 个 GitHub Releases 直链），`bundledMods` 为 0
+- 在 1.3.1 基础上新增 4 个模组：言出法随 Numen (`0.1.4.1`)、补种农作物 Replanting Crops (`5.7`)、Collective (`8.88`)、湿耕地 Wet Farmland (`1.0.0`)
+- 服务器版（Release 附件 `…-1.4.0-server.zip`）：剔除 9 个纯客户端模组，共 47 个服务端模组，预装 NeoForge 21.1.268
+- KubeJS 网页服务保持关闭（`enabled: false`，auth 已清空）
+- 材质包引用清空（`resourcePacks: [""]`），光影 zip 不随包分发
+## 1.3.1 说明
+
+- 52 个模组全部走下载源（46 个 Modrinth + 6 个 CurseForge 直链），`bundledMods` 为 0
+- 以 1.3.0 为基础卸载 2 个内容型模组：机械动力：筛子（CreateSifter）、机械动力：物品附加（Create Stuff & Additions），玩法与 YP 1.3.0 完全一致
+- 保留 by 版本 7 个性能 / 修复模组：FerriteCore、ModernFix、Lithium、ImmediatelyFast、Clumps、Colorwheel、Polymorph
+- 清理两个模组的专属配置：`createsifter-client.toml`、`createsifter-server.toml`、`create-stuff-additions.toml`，以及 Jade / JEI 排序文件中的残留条目
+- 服务器版（Release 附件 `…-1.3.1-server.zip`）：剔除 9 个纯客户端模组（Iris、Sodium、EntityCulling、ImmediatelyFast、Colorwheel、Searchables、IMBlocker、Controlling、MouseTweaks），共 43 个模组，预装 NeoForge 21.1.268
+- KubeJS 网页服务保持关闭（`enabled: false`，auth 已清空）
+- 材质包引用清空（`resourcePacks: [""]`），光影 zip 不随包分发
+
+## 1.3.0 说明
+
+- 54 个模组全部走下载源（48 个 Modrinth + 6 个 CurseForge 直链），`bundledMods` 为 0
+- 玩法以 YP 1.3.0 为基础：新增「FTB 任务」「FTB 团队」「旅人标题」「YUNG's API」
+- 回归 by 版本 9 个性能优化模组：FerriteCore、ModernFix、Lithium、ImmediatelyFast、Clumps、Colorwheel、Polymorph、机械动力：物品附加（Create Stuff & Additions）、机械动力：筛子（CreateSifter）
+- KubeJS 网页服务保持关闭（`enabled: false`，auth 已清空）
+- 清理无对应模组的死配置：ThirstCanteen、aeronautics、sable、simulated、fiahi、offroad、thirst、terralith
+- 材质包引用清空（`resourcePacks: [""]`），光影 zip 不随包分发

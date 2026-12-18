@@ -1,0 +1,14 @@
+{
+  "MinecraftInstallManifest": {
+    "SchemaVersion": 1,
+    "Components": {
+      "MinecraftVersion": "1.21.1",
+      "ModLoaderVersions": {
+        "NeoForge": "21.1.268"
+      }
+    },
+    "LastModifiedUtc": "2026-12-03T18:53:38.6595706+08:00",
+    "ManagedFiles": []
+  },
+  "InstanceMigratedJava": true
+}

@@ -1,0 +1,9 @@
+{
+  "createultimine.server_settings.features": "功能",
+  "createultimine.server_settings.features.manual_applications": "手动应用",
+  "createultimine.server_settings.features.copycat_application": "仿制应用：鼠标右击以将材料应用到多个仿制方块上",
+  "createultimine.config.apply.tooltip": "应用：",
+  "createultimine.config.onto.tooltip": "至：",
+  "createultimine.config.produce.tooltip": "产出：",
+  "createultimine.config.more.tooltip": "以及更多……"
+}

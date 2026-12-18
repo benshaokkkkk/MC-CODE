@@ -1,0 +1,30 @@
+{
+	autofocus_id: "6E8C4E38621903E4"
+	default_hide_dependency_lines: false
+	default_quest_shape: ""
+	filename: "290a9b6502f79d2b"
+	group: ""
+	id: "290A9B6502F79D2B"
+	images: [ ]
+	order_index: 0
+	quest_links: [ ]
+	quests: [{
+		id: "6E8C4E38621903E4"
+		rewards: [{
+			count: 2
+			id: "65BFDAFD8068D31D"
+			item: {
+				count: 1
+				id: "create_biotech:shulker_teleporter"
+			}
+			type: "item"
+		}]
+		tasks: [{
+			id: "6A90F5D7DA9F7AE1"
+			item: { count: 1, id: "minecraft:crafting_table" }
+			type: "item"
+		}]
+		x: 0.0d
+		y: 0.0d
+	}]
+}
