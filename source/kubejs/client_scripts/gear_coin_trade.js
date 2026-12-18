@@ -88,7 +88,18 @@ function makeGearShopLayout(width, height) {
   modal.name = { x: modal.x + Math.floor(modal.w * 0.48), y: modal.y + Math.floor(modal.h * 0.14) };
   modal.input = { x: modal.x + Math.floor(modal.w * 0.48), y: modal.y + Math.floor(modal.h * 0.39), w: Math.floor(modal.w * 0.43), h: Math.max(28, Math.floor(modal.h * 0.14)) };
   modal.confirm = { x: modal.x + Math.floor(modal.w * 0.62), y: modal.y + Math.floor(modal.h * 0.78), w: Math.floor(modal.w * 0.29), h: Math.max(30, Math.floor(modal.h * 0.13)) };
-  return { width, height, panelX, panelY, panelW, panelH, tabs, cards, modal };
+  // Keep explicit property names: the bundled KubeJS Rhino parser rejects ES6 object shorthand.
+  return {
+    width: width,
+    height: height,
+    panelX: panelX,
+    panelY: panelY,
+    panelW: panelW,
+    panelH: panelH,
+    tabs: tabs,
+    cards: cards,
+    modal: modal
+  };
 }
 
 function pointInside(point, rect) {
