@@ -64,7 +64,7 @@ jobs:
           MRPACK="dist/chongsheng-gaoji-zhiwang-${VERSION}.mrpack"
           SERVER_ZIP="dist/chongsheng-gaoji-zhiwang-${VERSION}-server.zip"
           if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release edit "${TAG}" --title "${TITLE}" --notes-file dist/release-notes.md --prerelease="$PRERELEASE"
+            gh release edit "${TAG}" --title "${TITLE}" --notes-file dist/release-notes.md --prerelease="$PRERELEASE" --draft=false
             gh release upload "${TAG}" "${MRPACK}" "${SERVER_ZIP}" --clobber
           else
             gh release create "${TAG}" "${MRPACK}" "${SERVER_ZIP}" \
