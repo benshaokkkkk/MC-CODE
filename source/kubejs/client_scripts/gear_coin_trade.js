@@ -118,6 +118,15 @@ function makeGearShopLayout(width, height) {
   };
 }
 
+function gearShopFill(graphics, x1, y1, x2, y2, color) {
+  // ARGB literals with alpha (for example 0xBF343434) exceed Java's signed int range.
+  graphics.fill(x1, y1, x2, y2, color | 0);
+}
+
+function gearShopDrawString(graphics, font, text, x, y, color) {
+  graphics.drawString(font, text, x, y, color | 0);
+}
+
 function pointInside(point, rect) {
   return point.x >= rect.x && point.x <= rect.x + rect.w && point.y >= rect.y && point.y <= rect.y + rect.h;
 }
@@ -230,27 +239,27 @@ NativeEvents.onEvent(GearShopRenderPost, event => {
   const layout = makeGearShopLayout(width, height);
   gearShopLayout = layout;
 
-  graphics.fill(0, 0, width, height, 0x65000000);
-  graphics.fill(layout.panelX, layout.panelY, layout.panelX + layout.panelW, layout.panelY + layout.panelH, 0xBF343434);
-  graphics.fill(layout.panelX, layout.panelY, layout.panelX + layout.panelW, layout.panelY + 2, 0xFF777777);
-  graphics.fill(layout.panelX, layout.panelY + layout.panelH - 2, layout.panelX + layout.panelW, layout.panelY + layout.panelH, 0xFF252525);
-  graphics.fill(layout.panelX, layout.panelY, layout.panelX + 2, layout.panelY + layout.panelH, 0xFF777777);
-  graphics.fill(layout.panelX + layout.panelW - 2, layout.panelY, layout.panelX + layout.panelW, layout.panelY + layout.panelH, 0xFF252525);
+  gearShopFill(graphics, 0, 0, width, height, 0x65000000);
+  gearShopFill(graphics, layout.panelX, layout.panelY, layout.panelX + layout.panelW, layout.panelY + layout.panelH, 0xBF343434);
+  gearShopFill(graphics, layout.panelX, layout.panelY, layout.panelX + layout.panelW, layout.panelY + 2, 0xFF777777);
+  gearShopFill(graphics, layout.panelX, layout.panelY + layout.panelH - 2, layout.panelX + layout.panelW, layout.panelY + layout.panelH, 0xFF252525);
+  gearShopFill(graphics, layout.panelX, layout.panelY, layout.panelX + 2, layout.panelY + layout.panelH, 0xFF777777);
+  gearShopFill(graphics, layout.panelX + layout.panelW - 2, layout.panelY, layout.panelX + layout.panelW, layout.panelY + layout.panelH, 0xFF252525);
 
-  graphics.drawString(mc.font, `齿轮币: ${gearShopBalance}`, Math.floor(width * 0.022), Math.floor(height * 0.028), 0xFFFFDF72);
+  gearShopDrawString(graphics, mc.font, `齿轮币: ${gearShopBalance}`, Math.floor(width * 0.022), Math.floor(height * 0.028), 0xFFFFDF72);
 
   const categories = getGearShopCategories();
   for (let i = 0; i < layout.tabs.length; i++) {
     const tab = layout.tabs[i];
     const active = i === gearShopSelectedTab;
-    graphics.fill(tab.x, tab.y, tab.x + tab.w, tab.y + tab.h, active ? 0xFF72DCC0 : 0xFF242424);
-    graphics.fill(tab.x + 3, tab.y + 3, tab.x + tab.w - 3, tab.y + tab.h - 3, 0xBF454545);
-    graphics.fill(tab.x + 5, tab.y + 5, tab.x + 7, tab.y + tab.h - 5, active ? 0xFF72DCC0 : 0xFF777777);
+    gearShopFill(graphics, tab.x, tab.y, tab.x + tab.w, tab.y + tab.h, active ? 0xFF72DCC0 : 0xFF242424);
+    gearShopFill(graphics, tab.x + 3, tab.y + 3, tab.x + tab.w - 3, tab.y + tab.h - 3, 0xBF454545);
+    gearShopFill(graphics, tab.x + 5, tab.y + 5, tab.x + 7, tab.y + tab.h - 5, active ? 0xFF72DCC0 : 0xFF777777);
     const label = categories[i] && categories[i].name ? String(categories[i].name) : '';
     if (label) {
       const labelX = tab.x + Math.floor((tab.w - mc.font.width(label)) / 2);
       const labelY = tab.y + Math.floor((tab.h - 9) / 2);
-      graphics.drawString(mc.font, label, labelX, labelY, active ? 0xFFFFE989 : 0xFFFFFFFF);
+      gearShopDrawString(graphics, mc.font, label, labelX, labelY, active ? 0xFFFFE989 : 0xFFFFFFFF);
     }
   }
 
@@ -259,8 +268,8 @@ NativeEvents.onEvent(GearShopRenderPost, event => {
     const card = layout.cards[i];
     const product = products[i];
     const selected = gearShopSelectedProduct && gearShopSelectedProduct.id === (product && product.id);
-    graphics.fill(card.x, card.y, card.x + card.w, card.y + card.h, selected ? 0xFFFFD65A : 0xFF252525);
-    graphics.fill(card.x + 4, card.y + 4, card.x + card.w - 4, card.y + card.h - 4, 0x99505050);
+    gearShopFill(graphics, card.x, card.y, card.x + card.w, card.y + card.h, selected ? 0xFFFFD65A : 0xFF252525);
+    gearShopFill(graphics, card.x + 4, card.y + 4, card.x + card.w - 4, card.y + card.h - 4, 0x99505050);
     if (!product) continue;
 
     try {
@@ -269,54 +278,54 @@ NativeEvents.onEvent(GearShopRenderPost, event => {
       // An invalid configured item leaves the card blank; the server also validates item IDs.
     }
     const name = String(product.name || '');
-    if (name) graphics.drawString(mc.font, name, card.x + 38, card.y + 15, 0xFFFFFFFF);
-    graphics.drawString(mc.font, `${Number(product.price) || 0} 齿轮币`, card.x + 38, card.y + 30, 0xFFFFDF72);
+    if (name) gearShopDrawString(graphics, mc.font, name, card.x + 38, card.y + 15, 0xFFFFFFFF);
+    gearShopDrawString(graphics, mc.font, `${Number(product.price) || 0} 齿轮币`, card.x + 38, card.y + 30, 0xFFFFDF72);
   }
 
   if (gearShopToastTicks > 0 && gearShopToast) {
-    graphics.drawString(mc.font, gearShopToast, Math.floor(width * 0.44), Math.floor(height * 0.93), 0xFFFFFFFF);
+    gearShopDrawString(graphics, mc.font, gearShopToast, Math.floor(width * 0.44), Math.floor(height * 0.93), 0xFFFFFFFF);
   }
 
   if (gearShopSelectedProduct) {
     const modal = layout.modal;
-    graphics.fill(0, 0, width, height, 0x65000000);
-    graphics.fill(modal.x, modal.y, modal.x + modal.w, modal.y + modal.h, 0xBF343434);
-    graphics.fill(modal.x, modal.y, modal.x + modal.w, modal.y + 2, 0xFF777777);
-    graphics.fill(modal.x, modal.y + modal.h - 2, modal.x + modal.w, modal.y + modal.h, 0xFF252525);
-    graphics.fill(modal.x, modal.y, modal.x + 2, modal.y + modal.h, 0xFF777777);
-    graphics.fill(modal.x + modal.w - 2, modal.y, modal.x + modal.w, modal.y + modal.h, 0xFF252525);
+    gearShopFill(graphics, 0, 0, width, height, 0x65000000);
+    gearShopFill(graphics, modal.x, modal.y, modal.x + modal.w, modal.y + modal.h, 0xBF343434);
+    gearShopFill(graphics, modal.x, modal.y, modal.x + modal.w, modal.y + 2, 0xFF777777);
+    gearShopFill(graphics, modal.x, modal.y + modal.h - 2, modal.x + modal.w, modal.y + modal.h, 0xFF252525);
+    gearShopFill(graphics, modal.x, modal.y, modal.x + 2, modal.y + modal.h, 0xFF777777);
+    gearShopFill(graphics, modal.x + modal.w - 2, modal.y, modal.x + modal.w, modal.y + modal.h, 0xFF252525);
 
-    graphics.fill(modal.image.x, modal.image.y, modal.image.x + modal.image.w, modal.image.y + modal.image.h, 0x99505050);
+    gearShopFill(graphics, modal.image.x, modal.image.y, modal.image.x + modal.image.w, modal.image.y + modal.image.h, 0x99505050);
     try {
       const image = Item.of(gearShopSelectedProduct.item);
       graphics.renderItem(image, modal.image.x + Math.floor(modal.image.w / 2) - 8, modal.image.y + Math.floor(modal.image.h / 2) - 8);
     } catch (error) {}
-    graphics.drawString(mc.font, `单价: ${Number(gearShopSelectedProduct.price) || 0} 齿轮币`, modal.image.x, modal.image.y + modal.image.h + 12, 0xFFFFDF72);
+    gearShopDrawString(graphics, mc.font, `单价: ${Number(gearShopSelectedProduct.price) || 0} 齿轮币`, modal.image.x, modal.image.y + modal.image.h + 12, 0xFFFFDF72);
 
     const productName = String(gearShopSelectedProduct.name || '');
-    if (productName) graphics.drawString(mc.font, productName, modal.name.x, modal.name.y, 0xFFFFFFFF);
-    graphics.drawString(mc.font, '数量', modal.input.x, modal.input.y - 13, 0xFFEEEEEE);
-    graphics.fill(modal.input.x, modal.input.y, modal.input.x + modal.input.w, modal.input.y + modal.input.h, gearShopQuantityFocused ? 0xFFFFD65A : 0xFF777777);
-    graphics.fill(modal.input.x + 2, modal.input.y + 2, modal.input.x + modal.input.w - 2, modal.input.y + modal.input.h - 2, 0xFF262626);
-    graphics.drawString(mc.font, gearShopQuantityText, modal.input.x + 8, modal.input.y + Math.floor((modal.input.h - 9) / 2), 0xFFFFFFFF);
+    if (productName) gearShopDrawString(graphics, mc.font, productName, modal.name.x, modal.name.y, 0xFFFFFFFF);
+    gearShopDrawString(graphics, mc.font, '数量', modal.input.x, modal.input.y - 13, 0xFFEEEEEE);
+    gearShopFill(graphics, modal.input.x, modal.input.y, modal.input.x + modal.input.w, modal.input.y + modal.input.h, gearShopQuantityFocused ? 0xFFFFD65A : 0xFF777777);
+    gearShopFill(graphics, modal.input.x + 2, modal.input.y + 2, modal.input.x + modal.input.w - 2, modal.input.y + modal.input.h - 2, 0xFF262626);
+    gearShopDrawString(graphics, mc.font, gearShopQuantityText, modal.input.x + 8, modal.input.y + Math.floor((modal.input.h - 9) / 2), 0xFFFFFFFF);
 
     const quantity = quantityValue();
     const unitPrice = Math.max(0, Number(gearShopSelectedProduct.price) || 0);
     const total = unitPrice * quantity;
     if (gearShopSelectedProduct.mode === 'buy') {
-      graphics.drawString(mc.font, `合计: ${total} 齿轮币`, modal.input.x, modal.input.y + modal.input.h + 11, 0xFFFFDF72);
+      gearShopDrawString(graphics, mc.font, `合计: ${total} 齿轮币`, modal.input.x, modal.input.y + modal.input.h + 11, 0xFFFFDF72);
     } else {
-      graphics.drawString(mc.font, `可获得: ${total} 齿轮币`, modal.input.x, modal.input.y + modal.input.h + 11, 0xFFFFDF72);
+      gearShopDrawString(graphics, mc.font, `可获得: ${total} 齿轮币`, modal.input.x, modal.input.y + modal.input.h + 11, 0xFFFFDF72);
     }
 
     const warning = currentProductWarning(gearShopSelectedProduct, quantity);
-    if (warning) graphics.drawString(mc.font, warning, modal.input.x, modal.input.y + modal.input.h + 25, 0xFFFF5555);
+    if (warning) gearShopDrawString(graphics, mc.font, warning, modal.input.x, modal.input.y + modal.input.h + 25, 0xFFFF5555);
 
     const actionLabel = gearShopSelectedProduct.mode === 'buy' ? '购买' : '出售';
     const actionColor = warning || gearShopPending ? 0xFF999999 : 0xFFFFE989;
-    graphics.fill(modal.confirm.x, modal.confirm.y, modal.confirm.x + modal.confirm.w, modal.confirm.y + modal.confirm.h, 0xFF252525);
-    graphics.fill(modal.confirm.x + 3, modal.confirm.y + 3, modal.confirm.x + modal.confirm.w - 3, modal.confirm.y + modal.confirm.h - 3, 0xBF454545);
-    graphics.drawString(mc.font, gearShopPending ? '处理中' : actionLabel, modal.confirm.x + Math.floor((modal.confirm.w - mc.font.width(gearShopPending ? '处理中' : actionLabel)) / 2), modal.confirm.y + Math.floor((modal.confirm.h - 9) / 2), actionColor);
+    gearShopFill(graphics, modal.confirm.x, modal.confirm.y, modal.confirm.x + modal.confirm.w, modal.confirm.y + modal.confirm.h, 0xFF252525);
+    gearShopFill(graphics, modal.confirm.x + 3, modal.confirm.y + 3, modal.confirm.x + modal.confirm.w - 3, modal.confirm.y + modal.confirm.h - 3, 0xBF454545);
+    gearShopDrawString(graphics, mc.font, gearShopPending ? '处理中' : actionLabel, modal.confirm.x + Math.floor((modal.confirm.w - mc.font.width(gearShopPending ? '处理中' : actionLabel)) / 2), modal.confirm.y + Math.floor((modal.confirm.h - 9) / 2), actionColor);
   }
 });
 
