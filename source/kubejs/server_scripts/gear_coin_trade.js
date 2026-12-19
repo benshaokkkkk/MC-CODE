@@ -5,13 +5,28 @@
 const GearShopCompoundTag = Java.loadClass('net.minecraft.nbt.CompoundTag');
 let gearShopWalletKey = 'cszwGearCoins';
 
-let gearShopServerCatalog = { categories: [] };
+let gearShopServerCatalog = {
+  walletKey: 'cszwGearCoins',
+  categories: [
+    { id: 'shop_sells', name: '商店出售', products: [
+      { id: 'buy_raw_iron', item: 'minecraft:raw_iron', mode: 'buy', price: 10 },
+      { id: 'buy_raw_copper', item: 'minecraft:raw_copper', mode: 'buy', price: 8 },
+      { id: 'buy_raw_gold', item: 'minecraft:raw_gold', mode: 'buy', price: 12 },
+      { id: 'buy_diamond', item: 'minecraft:diamond', mode: 'buy', price: 32 }
+    ] },
+    { id: 'shop_buys', name: '商店收购', products: [
+      { id: 'sell_iron_ingot', item: 'minecraft:iron_ingot', mode: 'sell', price: 8 },
+      { id: 'sell_gold_ingot', item: 'minecraft:gold_ingot', mode: 'sell', price: 12 },
+      { id: 'sell_diamond', item: 'minecraft:diamond', mode: 'sell', price: 32 }
+    ] }
+  ]
+};
 try {
-  const gearShopServerCatalogData = JsonIO.read('kubejs/config/gear_coin_trade.json');
-  if (gearShopServerCatalogData && gearShopServerCatalogData.categories) gearShopServerCatalog = gearShopServerCatalogData;
-  if (gearShopServerCatalogData && gearShopServerCatalogData.walletKey) gearShopWalletKey = String(gearShopServerCatalogData.walletKey);
+  // Read directly into the predeclared fallback: Rhino may reject new var declarations during script reload.
+  gearShopServerCatalog = JsonIO.read('kubejs/config/gear_coin_trade.json') || gearShopServerCatalog;
+  if (gearShopServerCatalog && gearShopServerCatalog.walletKey) gearShopWalletKey = String(gearShopServerCatalog.walletKey);
 } catch (error) {
-  console.error('[齿轮币交易] 无法读取商品配置: ' + error);
+  console.error('[齿轮币交易] 读取 kubejs/config/gear_coin_trade.json 失败，使用内置商品表: ' + error);
 }
 
 const gearShopServerProducts = {};

@@ -22,12 +22,27 @@ const GearShopRenderPost = Java.loadClass('net.neoforged.neoforge.client.event.R
 const GearShopMousePre = Java.loadClass('net.neoforged.neoforge.client.event.InputEvent$MouseButton$Pre');
 const GearShopKeyInput = Java.loadClass('net.neoforged.neoforge.client.event.InputEvent$Key');
 
-let gearShopCatalog = { walletKey: 'cszwGearCoins', categories: [] };
+let gearShopCatalog = {
+  walletKey: 'cszwGearCoins',
+  categories: [
+    { id: 'shop_sells', name: '商店出售', products: [
+      { id: 'buy_raw_iron', name: '粗铁矿', item: 'minecraft:raw_iron', mode: 'buy', price: 10 },
+      { id: 'buy_raw_copper', name: '粗铜', item: 'minecraft:raw_copper', mode: 'buy', price: 8 },
+      { id: 'buy_raw_gold', name: '粗金', item: 'minecraft:raw_gold', mode: 'buy', price: 12 },
+      { id: 'buy_diamond', name: '钻石', item: 'minecraft:diamond', mode: 'buy', price: 32 }
+    ] },
+    { id: 'shop_buys', name: '商店收购', products: [
+      { id: 'sell_iron_ingot', name: '铁锭', item: 'minecraft:iron_ingot', mode: 'sell', price: 8 },
+      { id: 'sell_gold_ingot', name: '金锭', item: 'minecraft:gold_ingot', mode: 'sell', price: 12 },
+      { id: 'sell_diamond', name: '钻石', item: 'minecraft:diamond', mode: 'sell', price: 32 }
+    ] }
+  ]
+};
 try {
-  const gearShopClientCatalogData = JsonIO.read('kubejs/config/gear_coin_trade.json');
-  if (gearShopClientCatalogData && gearShopClientCatalogData.categories) gearShopCatalog = gearShopClientCatalogData;
+  // Read directly into the predeclared fallback: Rhino may reject new var declarations during script reload.
+  gearShopCatalog = JsonIO.read('kubejs/config/gear_coin_trade.json') || gearShopCatalog;
 } catch (error) {
-  console.error('[齿轮币交易] 无法读取商品配置: ' + error);
+  console.error('[齿轮币交易] 读取 kubejs/config/gear_coin_trade.json 失败，使用内置商品表: ' + error);
 }
 
 function getGearShopCategories() {
