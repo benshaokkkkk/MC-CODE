@@ -19,7 +19,7 @@ var gearShopPending = false;
 var GearShopMinecraft = Java.loadClass('net.minecraft.client.Minecraft');
 var GearShopCompoundTag = Java.loadClass('net.minecraft.nbt.CompoundTag');
 var GearShopRenderPost = Java.loadClass('net.neoforged.neoforge.client.event.RenderGuiEvent$Post');
-var GearShopRenderOverlayPre = Java.loadClass('net.neoforged.neoforge.client.event.RenderGuiOverlayEvent$Pre');
+var GearShopRenderLayerPre = Java.loadClass('net.neoforged.neoforge.client.event.RenderGuiLayerEvent$Pre');
 var GearShopMousePre = Java.loadClass('net.neoforged.neoforge.client.event.InputEvent$MouseButton$Pre');
 var GearShopKeyInput = Java.loadClass('net.neoforged.neoforge.client.event.InputEvent$Key');
 
@@ -233,13 +233,10 @@ NetworkEvents.dataReceived('cszw_shop_trade_response', event => {
   }
 });
 
-NativeEvents.onEvent(GearShopRenderOverlayPre, event => {
+NativeEvents.onEvent(GearShopRenderLayerPre, event => {
   if (!gearShopOpen) return;
-  try {
-    if (String(event.getOverlay().id().getPath()) === 'chat') event.setCanceled(true);
-  } catch (error) {
-    // Ignore overlay API differences; the shop renderer remains independent.
-  }
+  // NeoForge 21.1 exposes cancellable HUD layers through RenderGuiLayerEvent.
+  if (String(event.getName().getPath()) === 'chat') event.setCanceled(true);
 });
 
 NativeEvents.onEvent(GearShopRenderPost, event => {
