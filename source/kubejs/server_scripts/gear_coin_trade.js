@@ -2,10 +2,10 @@
 // 钱包存于每个玩家自己的 KubeJS persistentData，不使用全局共享余额，也不是可持有物品。
 // Keep declarations local to avoid collisions with client script globals.
 (function () {
-const GearShopCompoundTag = Java.loadClass('net.minecraft.nbt.CompoundTag');
-let gearShopWalletKey = 'cszwGearCoins';
+var GearShopCompoundTag = Java.loadClass('net.minecraft.nbt.CompoundTag');
+var gearShopWalletKey = 'cszwGearCoins';
 
-let gearShopServerCatalog = {
+var gearShopServerCatalog = {
   walletKey: 'cszwGearCoins',
   categories: [
     { id: 'shop_sells', name: '商店出售', products: [
@@ -29,11 +29,11 @@ try {
   console.error('[齿轮币交易] 读取 kubejs/config/gear_coin_trade.json 失败，使用内置商品表: ' + error);
 }
 
-const gearShopServerProducts = {};
-for (const category of (gearShopServerCatalog.categories || [])) {
-  for (const product of (category.products || [])) {
+var gearShopServerProducts = {};
+for (var category of (gearShopServerCatalog.categories || [])) {
+  for (var product of (category.products || [])) {
     if (!product || !product.id || !product.item || !product.mode) continue;
-    const price = Math.floor(Number(product.price));
+    var price = Math.floor(Number(product.price));
     if (!Number.isSafeInteger(price) || price <= 0) continue;
     gearShopServerProducts[String(product.id)] = {
       id: String(product.id),
@@ -49,19 +49,19 @@ function getPlayerGearCoins(player) {
 }
 
 function setPlayerGearCoins(player, amount) {
-  const safeAmount = Math.max(0, Math.min(2147483647, Math.floor(Number(amount) || 0)));
+  var safeAmount = Math.max(0, Math.min(2147483647, Math.floor(Number(amount) || 0)));
   player.persistentData.putInt(GearShopWalletKey, safeAmount);
   return safeAmount;
 }
 
 function sendGearShopBalance(player) {
-  const response = new GearShopCompoundTag();
+  var response = new GearShopCompoundTag();
   response.putInt('balance', getPlayerGearCoins(player));
   player.sendData('cszw_shop_balance', response);
 }
 
 function sendGearShopTradeResponse(player, ok, message) {
-  const response = new GearShopCompoundTag();
+  var response = new GearShopCompoundTag();
   response.putInt('balance', getPlayerGearCoins(player));
   response.putBoolean('ok', Boolean(ok));
   response.putString('message', String(message || ''));
@@ -69,22 +69,22 @@ function sendGearShopTradeResponse(player, ok, message) {
 }
 
 function countPlayerItem(player, itemId) {
-  const inventory = player.inventory;
-  let total = 0;
-  for (let slot = 0; slot < 36; slot++) {
-    const stack = inventory.getItem(slot);
+  var inventory = player.inventory;
+  var total = 0;
+  for (var slot = 0; slot < 36; slot++) {
+    var stack = inventory.getItem(slot);
     if (stack && !stack.isEmpty() && String(stack.id) === itemId) total += stack.count;
   }
   return total;
 }
 
 function removePlayerItems(player, itemId, amount) {
-  const inventory = player.inventory;
-  let remaining = amount;
-  for (let slot = 0; slot < 36 && remaining > 0; slot++) {
-    const stack = inventory.getItem(slot);
+  var inventory = player.inventory;
+  var remaining = amount;
+  for (var slot = 0; slot < 36 && remaining > 0; slot++) {
+    var stack = inventory.getItem(slot);
     if (!stack || stack.isEmpty() || String(stack.id) !== itemId) continue;
-    const removeCount = Math.min(remaining, stack.count);
+    var removeCount = Math.min(remaining, stack.count);
     inventory.removeItem(slot, removeCount);
     remaining -= removeCount;
   }
@@ -97,13 +97,13 @@ NetworkEvents.dataReceived('cszw_shop_balance_request', event => {
 });
 
 NetworkEvents.dataReceived('cszw_shop_trade_request', event => {
-  const player = event.player;
-  const request = event.data;
+  var player = event.player;
+  var request = event.data;
   if (!player || !request) return;
 
-  const productId = request.getString('product');
-  const quantity = request.getInt('quantity');
-  const product = gearShopServerProducts[productId];
+  var productId = request.getString('product');
+  var quantity = request.getInt('quantity');
+  var product = gearShopServerProducts[productId];
 
   if (!product) {
     sendGearShopTradeResponse(player, false, '商品信息无效');
@@ -114,14 +114,14 @@ NetworkEvents.dataReceived('cszw_shop_trade_request', event => {
     return;
   }
 
-  const totalPrice = product.price * quantity;
+  var totalPrice = product.price * quantity;
   if (!Number.isSafeInteger(totalPrice) || totalPrice > 2147483647) {
     sendGearShopTradeResponse(player, false, '交易金额超出上限');
     return;
   }
 
   if (product.mode === 'buy') {
-    const balance = getPlayerGearCoins(player);
+    var balance = getPlayerGearCoins(player);
     if (balance < totalPrice) {
       sendGearShopTradeResponse(player, false, '齿轮币不够');
       return;
@@ -129,10 +129,10 @@ NetworkEvents.dataReceived('cszw_shop_trade_request', event => {
 
     // 先扣除本玩家钱包余额，再将物品分成合法堆叠丢在玩家脚下。
     setPlayerGearCoins(player, balance - totalPrice);
-    let remaining = quantity;
+    var remaining = quantity;
     try {
       while (remaining > 0) {
-        const stackCount = Math.min(64, remaining);
+        var stackCount = Math.min(64, remaining);
         player.spawnAtLocation(Item.of(product.item, stackCount));
         remaining -= stackCount;
       }
@@ -148,7 +148,7 @@ NetworkEvents.dataReceived('cszw_shop_trade_request', event => {
   }
 
   if (product.mode === 'sell') {
-    const available = countPlayerItem(player, product.item);
+    var available = countPlayerItem(player, product.item);
     if (available < quantity) {
       sendGearShopTradeResponse(player, false, '物品数量不足');
       return;
@@ -159,10 +159,10 @@ NetworkEvents.dataReceived('cszw_shop_trade_request', event => {
       sendGearShopTradeResponse(player, false, '物品扣除失败，交易未完成');
       return;
     }
-    const balance = getPlayerGearCoins(player);
+    var balance = getPlayerGearCoins(player);
     if (balance > 2147483647 - totalPrice) {
       // 极端情况下钱包到达整数上限时，返还刚才扣除的物品。
-      for (let remaining = quantity; remaining > 0; remaining -= 64) {
+      for (var remaining = quantity; remaining > 0; remaining -= 64) {
         player.spawnAtLocation(Item.of(product.item, Math.min(64, remaining)));
       }
       sendGearShopTradeResponse(player, false, '齿轮币仓库已达上限');

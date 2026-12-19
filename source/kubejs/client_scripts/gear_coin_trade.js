@@ -2,27 +2,27 @@
 // V 打开商店；Esc 从详情返回商店，再按 Esc 关闭商店。
 // Keep declarations file-local so client/server script scopes cannot redeclare shared names.
 (function () {
-let gearShopOpen = false;
-let gearShopBalance = 0;
-let gearShopSelectedTab = 0;
-let gearShopSelectedProduct = null;
-let gearShopQuantityText = '1';
-let gearShopQuantityFocused = true;
-let gearShopLayout = null;
-let gearShopToast = '';
-let gearShopToastTicks = 0;
-let gearShopSuppressPauseScreen = false;
-let gearShopResumeOverlay = false;
-let gearShopSavedHotbar = 0;
-let gearShopPending = false;
+var gearShopOpen = false;
+var gearShopBalance = 0;
+var gearShopSelectedTab = 0;
+var gearShopSelectedProduct = null;
+var gearShopQuantityText = '1';
+var gearShopQuantityFocused = true;
+var gearShopLayout = null;
+var gearShopToast = '';
+var gearShopToastTicks = 0;
+var gearShopSuppressPauseScreen = false;
+var gearShopResumeOverlay = false;
+var gearShopSavedHotbar = 0;
+var gearShopPending = false;
 
-const GearShopMinecraft = Java.loadClass('net.minecraft.client.Minecraft');
-const GearShopCompoundTag = Java.loadClass('net.minecraft.nbt.CompoundTag');
-const GearShopRenderPost = Java.loadClass('net.neoforged.neoforge.client.event.RenderGuiEvent$Post');
-const GearShopMousePre = Java.loadClass('net.neoforged.neoforge.client.event.InputEvent$MouseButton$Pre');
-const GearShopKeyInput = Java.loadClass('net.neoforged.neoforge.client.event.InputEvent$Key');
+var GearShopMinecraft = Java.loadClass('net.minecraft.client.Minecraft');
+var GearShopCompoundTag = Java.loadClass('net.minecraft.nbt.CompoundTag');
+var GearShopRenderPost = Java.loadClass('net.neoforged.neoforge.client.event.RenderGuiEvent$Post');
+var GearShopMousePre = Java.loadClass('net.neoforged.neoforge.client.event.InputEvent$MouseButton$Pre');
+var GearShopKeyInput = Java.loadClass('net.neoforged.neoforge.client.event.InputEvent$Key');
 
-let gearShopCatalog = {
+var gearShopCatalog = {
   walletKey: 'cszwGearCoins',
   categories: [
     { id: 'shop_sells', name: '商店出售', products: [
@@ -50,39 +50,39 @@ function getGearShopCategories() {
 }
 
 function getGearShopProducts() {
-  const categories = getGearShopCategories();
-  const category = categories[gearShopSelectedTab];
+  var categories = getGearShopCategories();
+  var category = categories[gearShopSelectedTab];
   return category && category.products ? category.products : [];
 }
 
 function makeGearShopLayout(width, height) {
-  const panelX = Math.floor(width * 0.018);
-  const panelY = Math.floor(height * 0.085);
-  const panelW = Math.floor(width * 0.964);
-  const panelH = Math.floor(height * 0.875);
-  const categories = getGearShopCategories();
+  var panelX = Math.floor(width * 0.018);
+  var panelY = Math.floor(height * 0.085);
+  var panelW = Math.floor(width * 0.964);
+  var panelH = Math.floor(height * 0.875);
+  var categories = getGearShopCategories();
 
-  const tabs = [];
-  const tabX = panelX + Math.floor(panelW * 0.018);
-  const tabW = Math.floor(panelW * 0.175);
-  const tabGap = Math.floor(panelH * 0.022);
-  const tabTop = panelY + Math.floor(panelH * 0.12);
-  const tabH = Math.max(28, Math.floor((panelH * 0.62 - tabGap * Math.max(0, categories.length - 1)) / Math.max(1, categories.length)));
-  for (let i = 0; i < categories.length; i++) {
+  var tabs = [];
+  var tabX = panelX + Math.floor(panelW * 0.018);
+  var tabW = Math.floor(panelW * 0.175);
+  var tabGap = Math.floor(panelH * 0.022);
+  var tabTop = panelY + Math.floor(panelH * 0.12);
+  var tabH = Math.max(28, Math.floor((panelH * 0.62 - tabGap * Math.max(0, categories.length - 1)) / Math.max(1, categories.length)));
+  for (var i = 0; i < categories.length; i++) {
     tabs.push({ x: tabX, y: tabTop + i * (tabH + tabGap), w: tabW, h: tabH });
   }
 
-  const gridX = panelX + Math.floor(panelW * 0.215);
-  const gridY = panelY + Math.floor(panelH * 0.085);
-  const gridW = Math.floor(panelW * 0.755);
-  const gridH = Math.floor(panelH * 0.70);
-  const cardGapX = Math.floor(panelW * 0.014);
-  const cardGapY = Math.floor(panelH * 0.028);
-  const cardW = Math.floor((gridW - cardGapX * 3) / 4);
-  const cardH = Math.floor((gridH - cardGapY) / 2);
-  const cards = [];
-  for (let row = 0; row < 2; row++) {
-    for (let col = 0; col < 4; col++) {
+  var gridX = panelX + Math.floor(panelW * 0.215);
+  var gridY = panelY + Math.floor(panelH * 0.085);
+  var gridW = Math.floor(panelW * 0.755);
+  var gridH = Math.floor(panelH * 0.70);
+  var cardGapX = Math.floor(panelW * 0.014);
+  var cardGapY = Math.floor(panelH * 0.028);
+  var cardW = Math.floor((gridW - cardGapX * 3) / 4);
+  var cardH = Math.floor((gridH - cardGapY) / 2);
+  var cards = [];
+  for (var row = 0; row < 2; row++) {
+    for (var col = 0; col < 4; col++) {
       cards.push({
         x: gridX + col * (cardW + cardGapX),
         y: gridY + row * (cardH + cardGapY),
@@ -92,9 +92,9 @@ function makeGearShopLayout(width, height) {
     }
   }
 
-  const modalW = Math.min(Math.floor(width * 0.56), 520);
-  const modalH = Math.min(Math.floor(height * 0.56), 340);
-  const modal = {
+  var modalW = Math.min(Math.floor(width * 0.56), 520);
+  var modalH = Math.min(Math.floor(height * 0.56), 340);
+  var modal = {
     x: Math.floor((width - modalW) / 2),
     y: Math.floor((height - modalH) / 2),
     w: modalW,
@@ -133,17 +133,17 @@ function pointInside(point, rect) {
 
 function quantityValue() {
   if (!/^\d+$/.test(gearShopQuantityText)) return 0;
-  const value = Number(gearShopQuantityText);
+  var value = Number(gearShopQuantityText);
   return Number.isSafeInteger(value) && value > 0 ? value : 0;
 }
 
 function getInventoryCount(product) {
-  const mc = GearShopMinecraft.getInstance();
+  var mc = GearShopMinecraft.getInstance();
   if (!mc.player || !product) return 0;
-  let total = 0;
+  var total = 0;
   try {
-    for (let slot = 0; slot < 36; slot++) {
-      const stack = mc.player.inventory.getItem(slot);
+    for (var slot = 0; slot < 36; slot++) {
+      var stack = mc.player.inventory.getItem(slot);
       if (stack && !stack.isEmpty() && String(stack.id) === String(product.item)) total += stack.count;
     }
   } catch (error) {
@@ -154,14 +154,14 @@ function getInventoryCount(product) {
 
 function getLimitForProduct(product) {
   if (!product) return 0;
-  const price = Math.max(0, Number(product.price) || 0);
+  var price = Math.max(0, Number(product.price) || 0);
   if (product.mode === 'buy') return price > 0 ? Math.floor(gearShopBalance / price) : 0;
   return getInventoryCount(product);
 }
 
 function currentProductWarning(product, quantity) {
   if (!product || quantity <= 0) return '';
-  const limit = getLimitForProduct(product);
+  var limit = getLimitForProduct(product);
   if (quantity <= limit) return '';
   return product.mode === 'buy' ? '齿轮币不够' : '物品数量不足';
 }
@@ -172,7 +172,7 @@ function closeGearShop() {
   gearShopSelectedProduct = null;
   gearShopLayout = null;
   gearShopPending = false;
-  const mc = GearShopMinecraft.getInstance();
+  var mc = GearShopMinecraft.getInstance();
   if (mc.player && mc.mouseHandler) mc.mouseHandler.grabMouse();
 }
 
@@ -186,12 +186,12 @@ function openGearShopProduct(product) {
 
 function sendGearShopTrade() {
   if (!gearShopSelectedProduct || gearShopPending) return;
-  const quantity = quantityValue();
+  var quantity = quantityValue();
   if (!quantity || currentProductWarning(gearShopSelectedProduct, quantity)) return;
 
-  const mc = GearShopMinecraft.getInstance();
+  var mc = GearShopMinecraft.getInstance();
   if (!mc.player) return;
-  const data = new GearShopCompoundTag();
+  var data = new GearShopCompoundTag();
   data.putString('product', String(gearShopSelectedProduct.id));
   data.putInt('quantity', quantity);
   gearShopPending = true;
@@ -207,7 +207,7 @@ KeyBindEvents.pressed('gear_shop', event => {
   gearShopQuantityText = '1';
   gearShopPending = false;
   gearShopSavedHotbar = event.player.inventory.selected;
-  const mc = GearShopMinecraft.getInstance();
+  var mc = GearShopMinecraft.getInstance();
   if (mc.mouseHandler) mc.mouseHandler.releaseMouse();
   event.player.sendData('cszw_shop_balance_request');
 });
@@ -232,11 +232,11 @@ NetworkEvents.dataReceived('cszw_shop_trade_response', event => {
 NativeEvents.onEvent(GearShopRenderPost, event => {
   if (!gearShopOpen) return;
 
-  const mc = GearShopMinecraft.getInstance();
-  const graphics = event.getGuiGraphics();
-  const width = graphics.guiWidth();
-  const height = graphics.guiHeight();
-  const layout = makeGearShopLayout(width, height);
+  var mc = GearShopMinecraft.getInstance();
+  var graphics = event.getGuiGraphics();
+  var width = graphics.guiWidth();
+  var height = graphics.guiHeight();
+  var layout = makeGearShopLayout(width, height);
   gearShopLayout = layout;
 
   gearShopFill(graphics, 0, 0, width, height, 0x65000000);
@@ -248,26 +248,26 @@ NativeEvents.onEvent(GearShopRenderPost, event => {
 
   gearShopDrawString(graphics, mc.font, `齿轮币: ${gearShopBalance}`, Math.floor(width * 0.022), Math.floor(height * 0.028), 0xFFFFDF72);
 
-  const categories = getGearShopCategories();
-  for (let i = 0; i < layout.tabs.length; i++) {
-    const tab = layout.tabs[i];
-    const active = i === gearShopSelectedTab;
+  var categories = getGearShopCategories();
+  for (var i = 0; i < layout.tabs.length; i++) {
+    var tab = layout.tabs[i];
+    var active = i === gearShopSelectedTab;
     gearShopFill(graphics, tab.x, tab.y, tab.x + tab.w, tab.y + tab.h, active ? 0xFF72DCC0 : 0xFF242424);
     gearShopFill(graphics, tab.x + 3, tab.y + 3, tab.x + tab.w - 3, tab.y + tab.h - 3, 0xBF454545);
     gearShopFill(graphics, tab.x + 5, tab.y + 5, tab.x + 7, tab.y + tab.h - 5, active ? 0xFF72DCC0 : 0xFF777777);
-    const label = categories[i] && categories[i].name ? String(categories[i].name) : '';
+    var label = categories[i] && categories[i].name ? String(categories[i].name) : '';
     if (label) {
-      const labelX = tab.x + Math.floor((tab.w - mc.font.width(label)) / 2);
-      const labelY = tab.y + Math.floor((tab.h - 9) / 2);
+      var labelX = tab.x + Math.floor((tab.w - mc.font.width(label)) / 2);
+      var labelY = tab.y + Math.floor((tab.h - 9) / 2);
       gearShopDrawString(graphics, mc.font, label, labelX, labelY, active ? 0xFFFFE989 : 0xFFFFFFFF);
     }
   }
 
-  const products = getGearShopProducts();
-  for (let i = 0; i < layout.cards.length; i++) {
-    const card = layout.cards[i];
-    const product = products[i];
-    const selected = gearShopSelectedProduct && gearShopSelectedProduct.id === (product && product.id);
+  var products = getGearShopProducts();
+  for (var i = 0; i < layout.cards.length; i++) {
+    var card = layout.cards[i];
+    var product = products[i];
+    var selected = gearShopSelectedProduct && gearShopSelectedProduct.id === (product && product.id);
     gearShopFill(graphics, card.x, card.y, card.x + card.w, card.y + card.h, selected ? 0xFFFFD65A : 0xFF252525);
     gearShopFill(graphics, card.x + 4, card.y + 4, card.x + card.w - 4, card.y + card.h - 4, 0x99505050);
     if (!product) continue;
@@ -277,7 +277,7 @@ NativeEvents.onEvent(GearShopRenderPost, event => {
     } catch (error) {
       // An invalid configured item leaves the card blank; the server also validates item IDs.
     }
-    const name = String(product.name || '');
+    var name = String(product.name || '');
     if (name) gearShopDrawString(graphics, mc.font, name, card.x + 38, card.y + 15, 0xFFFFFFFF);
     gearShopDrawString(graphics, mc.font, `${Number(product.price) || 0} 齿轮币`, card.x + 38, card.y + 30, 0xFFFFDF72);
   }
@@ -287,7 +287,7 @@ NativeEvents.onEvent(GearShopRenderPost, event => {
   }
 
   if (gearShopSelectedProduct) {
-    const modal = layout.modal;
+    var modal = layout.modal;
     gearShopFill(graphics, 0, 0, width, height, 0x65000000);
     gearShopFill(graphics, modal.x, modal.y, modal.x + modal.w, modal.y + modal.h, 0xBF343434);
     gearShopFill(graphics, modal.x, modal.y, modal.x + modal.w, modal.y + 2, 0xFF777777);
@@ -297,32 +297,32 @@ NativeEvents.onEvent(GearShopRenderPost, event => {
 
     gearShopFill(graphics, modal.image.x, modal.image.y, modal.image.x + modal.image.w, modal.image.y + modal.image.h, 0x99505050);
     try {
-      const image = Item.of(gearShopSelectedProduct.item);
+      var image = Item.of(gearShopSelectedProduct.item);
       graphics.renderItem(image, modal.image.x + Math.floor(modal.image.w / 2) - 8, modal.image.y + Math.floor(modal.image.h / 2) - 8);
     } catch (error) {}
     gearShopDrawString(graphics, mc.font, `单价: ${Number(gearShopSelectedProduct.price) || 0} 齿轮币`, modal.image.x, modal.image.y + modal.image.h + 12, 0xFFFFDF72);
 
-    const productName = String(gearShopSelectedProduct.name || '');
+    var productName = String(gearShopSelectedProduct.name || '');
     if (productName) gearShopDrawString(graphics, mc.font, productName, modal.name.x, modal.name.y, 0xFFFFFFFF);
     gearShopDrawString(graphics, mc.font, '数量', modal.input.x, modal.input.y - 13, 0xFFEEEEEE);
     gearShopFill(graphics, modal.input.x, modal.input.y, modal.input.x + modal.input.w, modal.input.y + modal.input.h, gearShopQuantityFocused ? 0xFFFFD65A : 0xFF777777);
     gearShopFill(graphics, modal.input.x + 2, modal.input.y + 2, modal.input.x + modal.input.w - 2, modal.input.y + modal.input.h - 2, 0xFF262626);
     gearShopDrawString(graphics, mc.font, gearShopQuantityText, modal.input.x + 8, modal.input.y + Math.floor((modal.input.h - 9) / 2), 0xFFFFFFFF);
 
-    const quantity = quantityValue();
-    const unitPrice = Math.max(0, Number(gearShopSelectedProduct.price) || 0);
-    const total = unitPrice * quantity;
+    var quantity = quantityValue();
+    var unitPrice = Math.max(0, Number(gearShopSelectedProduct.price) || 0);
+    var total = unitPrice * quantity;
     if (gearShopSelectedProduct.mode === 'buy') {
       gearShopDrawString(graphics, mc.font, `合计: ${total} 齿轮币`, modal.input.x, modal.input.y + modal.input.h + 11, 0xFFFFDF72);
     } else {
       gearShopDrawString(graphics, mc.font, `可获得: ${total} 齿轮币`, modal.input.x, modal.input.y + modal.input.h + 11, 0xFFFFDF72);
     }
 
-    const warning = currentProductWarning(gearShopSelectedProduct, quantity);
+    var warning = currentProductWarning(gearShopSelectedProduct, quantity);
     if (warning) gearShopDrawString(graphics, mc.font, warning, modal.input.x, modal.input.y + modal.input.h + 25, 0xFFFF5555);
 
-    const actionLabel = gearShopSelectedProduct.mode === 'buy' ? '购买' : '出售';
-    const actionColor = warning || gearShopPending ? 0xFF999999 : 0xFFFFE989;
+    var actionLabel = gearShopSelectedProduct.mode === 'buy' ? '购买' : '出售';
+    var actionColor = warning || gearShopPending ? 0xFF999999 : 0xFFFFE989;
     gearShopFill(graphics, modal.confirm.x, modal.confirm.y, modal.confirm.x + modal.confirm.w, modal.confirm.y + modal.confirm.h, 0xFF252525);
     gearShopFill(graphics, modal.confirm.x + 3, modal.confirm.y + 3, modal.confirm.x + modal.confirm.w - 3, modal.confirm.y + modal.confirm.h - 3, 0xBF454545);
     gearShopDrawString(graphics, mc.font, gearShopPending ? '处理中' : actionLabel, modal.confirm.x + Math.floor((modal.confirm.w - mc.font.width(gearShopPending ? '处理中' : actionLabel)) / 2), modal.confirm.y + Math.floor((modal.confirm.h - 9) / 2), actionColor);
@@ -331,7 +331,7 @@ NativeEvents.onEvent(GearShopRenderPost, event => {
 
 NativeEvents.onEvent(GearShopKeyInput, event => {
   if (!gearShopOpen || event.getAction() !== 1) return;
-  const key = event.getKey();
+  var key = event.getKey();
 
   if (key === 256) {
     if (gearShopSelectedProduct) {
@@ -359,11 +359,11 @@ NativeEvents.onEvent(GearShopKeyInput, event => {
     return;
   }
 
-  let digit = '';
+  var digit = '';
   if (key >= 48 && key <= 57) digit = String(key - 48);
   else if (key >= 320 && key <= 329) digit = String(key - 320);
   if (digit && gearShopQuantityText.length < 3) {
-    const nextValue = Number((gearShopQuantityText || '') + digit);
+    var nextValue = Number((gearShopQuantityText || '') + digit);
     if (nextValue <= 999) gearShopQuantityText += digit;
   }
 });
@@ -373,11 +373,11 @@ NativeEvents.onEvent(GearShopMousePre, event => {
   event.setCanceled(true);
   if (event.getAction() !== 1) return;
 
-  const layout = gearShopLayout;
+  var layout = gearShopLayout;
   if (!layout) return;
-  const mc = GearShopMinecraft.getInstance();
-  const scale = mc.getWindow().getGuiScale();
-  const mouse = {
+  var mc = GearShopMinecraft.getInstance();
+  var scale = mc.getWindow().getGuiScale();
+  var mouse = {
     x: Math.floor(mc.mouseHandler.xpos() / scale),
     y: Math.floor(mc.mouseHandler.ypos() / scale)
   };
@@ -395,15 +395,15 @@ NativeEvents.onEvent(GearShopMousePre, event => {
     return;
   }
 
-  for (let i = 0; i < layout.tabs.length; i++) {
+  for (var i = 0; i < layout.tabs.length; i++) {
     if (pointInside(mouse, layout.tabs[i])) {
       gearShopSelectedTab = i;
       return;
     }
   }
 
-  const products = getGearShopProducts();
-  for (let i = 0; i < layout.cards.length; i++) {
+  var products = getGearShopProducts();
+  for (var i = 0; i < layout.cards.length; i++) {
     if (pointInside(mouse, layout.cards[i]) && products[i]) {
       openGearShopProduct(products[i]);
       return;
@@ -412,7 +412,7 @@ NativeEvents.onEvent(GearShopMousePre, event => {
 });
 
 ClientEvents.tick(() => {
-  const mc = GearShopMinecraft.getInstance();
+  var mc = GearShopMinecraft.getInstance();
   if (gearShopSuppressPauseScreen) {
     if (mc.screen) {
       mc.setScreen(null);
@@ -437,7 +437,7 @@ ClientEvents.tick(() => {
     if (mc.mouseHandler) mc.mouseHandler.releaseMouse();
   }
 
-  const keys = mc.options;
+  var keys = mc.options;
   keys.keyUp.setDown(false);
   keys.keyDown.setDown(false);
   keys.keyLeft.setDown(false);
