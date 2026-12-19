@@ -30,8 +30,12 @@ try {
 }
 
 var gearShopServerProducts = {};
-for (var category of (gearShopServerCatalog.categories || [])) {
-  for (var product of (category.products || [])) {
+var gearShopCategories = gearShopServerCatalog.categories || [];
+for (var categoryIndex = 0; categoryIndex < gearShopCategories.length; categoryIndex++) {
+  var category = gearShopCategories[categoryIndex];
+  var categoryProducts = category.products || [];
+  for (var productIndex = 0; productIndex < categoryProducts.length; productIndex++) {
+    var product = categoryProducts[productIndex];
     if (!product || !product.id || !product.item || !product.mode) continue;
     var price = Math.floor(Number(product.price));
     if (!Number.isSafeInteger(price) || price <= 0) continue;
@@ -39,18 +43,18 @@ for (var category of (gearShopServerCatalog.categories || [])) {
       id: String(product.id),
       item: String(product.item),
       mode: String(product.mode),
-      price
+      price: price
     };
   }
 }
 
 function getPlayerGearCoins(player) {
-  return Math.max(0, player.persistentData.getInt(GearShopWalletKey));
+  return Math.max(0, player.persistentData.getInt(gearShopWalletKey));
 }
 
 function setPlayerGearCoins(player, amount) {
   var safeAmount = Math.max(0, Math.min(2147483647, Math.floor(Number(amount) || 0)));
-  player.persistentData.putInt(GearShopWalletKey, safeAmount);
+  player.persistentData.putInt(gearShopWalletKey, safeAmount);
   return safeAmount;
 }
 

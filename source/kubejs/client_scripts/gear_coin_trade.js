@@ -19,6 +19,7 @@ var gearShopPending = false;
 var GearShopMinecraft = Java.loadClass('net.minecraft.client.Minecraft');
 var GearShopCompoundTag = Java.loadClass('net.minecraft.nbt.CompoundTag');
 var GearShopRenderPost = Java.loadClass('net.neoforged.neoforge.client.event.RenderGuiEvent$Post');
+var GearShopRenderOverlayPre = Java.loadClass('net.neoforged.neoforge.client.event.RenderGuiOverlayEvent$Pre');
 var GearShopMousePre = Java.loadClass('net.neoforged.neoforge.client.event.InputEvent$MouseButton$Pre');
 var GearShopKeyInput = Java.loadClass('net.neoforged.neoforge.client.event.InputEvent$Key');
 
@@ -56,15 +57,16 @@ function getGearShopProducts() {
 }
 
 function makeGearShopLayout(width, height) {
-  var panelX = Math.floor(width * 0.018);
-  var panelY = Math.floor(height * 0.085);
-  var panelW = Math.floor(width * 0.964);
-  var panelH = Math.floor(height * 0.875);
+  // Keep generous world margins; the store should not cover almost the whole HUD.
+  var panelW = Math.floor(width * 0.84);
+  var panelH = Math.floor(height * 0.76);
+  var panelX = Math.floor((width - panelW) / 2);
+  var panelY = Math.floor((height - panelH) / 2);
   var categories = getGearShopCategories();
 
   var tabs = [];
   var tabX = panelX + Math.floor(panelW * 0.018);
-  var tabW = Math.floor(panelW * 0.175);
+  var tabW = Math.floor(panelW * 0.15);
   var tabGap = Math.floor(panelH * 0.022);
   var tabTop = panelY + Math.floor(panelH * 0.12);
   var tabH = Math.max(28, Math.floor((panelH * 0.62 - tabGap * Math.max(0, categories.length - 1)) / Math.max(1, categories.length)));
@@ -72,17 +74,19 @@ function makeGearShopLayout(width, height) {
     tabs.push({ x: tabX, y: tabTop + i * (tabH + tabGap), w: tabW, h: tabH });
   }
 
-  var gridX = panelX + Math.floor(panelW * 0.215);
-  var gridY = panelY + Math.floor(panelH * 0.085);
-  var gridW = Math.floor(panelW * 0.755);
-  var gridH = Math.floor(panelH * 0.70);
-  var cardGapX = Math.floor(panelW * 0.014);
-  var cardGapY = Math.floor(panelH * 0.028);
-  var cardW = Math.floor((gridW - cardGapX * 3) / 4);
-  var cardH = Math.floor((gridH - cardGapY) / 2);
+  var gridX = panelX + Math.floor(panelW * 0.19);
+  var gridY = panelY + Math.floor(panelH * 0.075);
+  var gridW = Math.floor(panelW * 0.785);
+  var gridH = Math.floor(panelH * 0.80);
+  var cardGapX = Math.max(6, Math.floor(panelW * 0.008));
+  var cardGapY = Math.max(6, Math.floor(panelH * 0.015));
+  var cardColumns = 5;
+  var cardRows = 3;
+  var cardW = Math.floor((gridW - cardGapX * (cardColumns - 1)) / cardColumns);
+  var cardH = Math.floor((gridH - cardGapY * (cardRows - 1)) / cardRows);
   var cards = [];
-  for (var row = 0; row < 2; row++) {
-    for (var col = 0; col < 4; col++) {
+  for (var row = 0; row < cardRows; row++) {
+    for (var col = 0; col < cardColumns; col++) {
       cards.push({
         x: gridX + col * (cardW + cardGapX),
         y: gridY + row * (cardH + cardGapY),
@@ -92,8 +96,8 @@ function makeGearShopLayout(width, height) {
     }
   }
 
-  var modalW = Math.min(Math.floor(width * 0.56), 520);
-  var modalH = Math.min(Math.floor(height * 0.56), 340);
+  var modalW = Math.min(Math.floor(width * 0.46), 460);
+  var modalH = Math.min(Math.floor(height * 0.48), 300);
   var modal = {
     x: Math.floor((width - modalW) / 2),
     y: Math.floor((height - modalH) / 2),
@@ -229,6 +233,15 @@ NetworkEvents.dataReceived('cszw_shop_trade_response', event => {
   }
 });
 
+NativeEvents.onEvent(GearShopRenderOverlayPre, event => {
+  if (!gearShopOpen) return;
+  try {
+    if (String(event.getOverlay().id().getPath()) === 'chat') event.setCanceled(true);
+  } catch (error) {
+    // Ignore overlay API differences; the shop renderer remains independent.
+  }
+});
+
 NativeEvents.onEvent(GearShopRenderPost, event => {
   if (!gearShopOpen) return;
 
@@ -264,22 +277,26 @@ NativeEvents.onEvent(GearShopRenderPost, event => {
   }
 
   var products = getGearShopProducts();
-  for (var i = 0; i < layout.cards.length; i++) {
+  for (var i = 0; i < products.length && i < layout.cards.length; i++) {
     var card = layout.cards[i];
     var product = products[i];
-    var selected = gearShopSelectedProduct && gearShopSelectedProduct.id === (product && product.id);
-    gearShopFill(graphics, card.x, card.y, card.x + card.w, card.y + card.h, selected ? 0xFFFFD65A : 0xFF252525);
-    gearShopFill(graphics, card.x + 4, card.y + 4, card.x + card.w - 4, card.y + card.h - 4, 0x99505050);
-    if (!product) continue;
+    var selected = gearShopSelectedProduct && gearShopSelectedProduct.id === product.id;
+    gearShopFill(graphics, card.x, card.y, card.x + card.w, card.y + card.h, selected ? 0xFFFFD65A : 0xDD252525);
+    gearShopFill(graphics, card.x + 3, card.y + 3, card.x + card.w - 3, card.y + card.h - 3, 0xA0505050);
 
     try {
-      graphics.renderItem(Item.of(product.item), card.x + 12, card.y + 12);
+      graphics.renderItem(Item.of(product.item), card.x + Math.floor((card.w - 16) / 2), card.y + 4);
     } catch (error) {
       // An invalid configured item leaves the card blank; the server also validates item IDs.
     }
     var name = String(product.name || '');
-    if (name) gearShopDrawString(graphics, mc.font, name, card.x + 38, card.y + 15, 0xFFFFFFFF);
-    gearShopDrawString(graphics, mc.font, `${Number(product.price) || 0} 齿轮币`, card.x + 38, card.y + 30, 0xFFFFDF72);
+    var maxNameWidth = card.w - 6;
+    while (name && mc.font.width(name) > maxNameWidth) name = name.substring(0, name.length - 1);
+    var nameX = card.x + Math.floor((card.w - mc.font.width(name)) / 2);
+    if (name) gearShopDrawString(graphics, mc.font, name, nameX, card.y + card.h - 21, 0xFFFFFFFF);
+    var priceLabel = `${Number(product.price) || 0}币`;
+    var priceX = card.x + Math.floor((card.w - mc.font.width(priceLabel)) / 2);
+    gearShopDrawString(graphics, mc.font, priceLabel, priceX, card.y + card.h - 10, 0xFFFFDF72);
   }
 
   if (gearShopToastTicks > 0 && gearShopToast) {
