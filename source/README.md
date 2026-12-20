@@ -22,7 +22,7 @@ pack.json            整合包元数据（版本、加载器、材质包清单�
 
 Module-Shop 1.8.5 提供齿轮币虚拟钱包、每日商店、每日收购及更完整的玩家经济功能。整合包默认商品池位于 `config/moduleshop/shop_config.json`，货币名设置在 `config/module_shop-common.toml`。玩家使用 `/shop`，管理员使用 `/shop admin`。
 
-`module-shop-shipping-crate` 附属模组将随身出货箱与可放置的实体出货箱分开管理；实体箱固定 27 格，未配置单价的物品按每件 2 齿轮币出售。随身箱配置为三级、最多 27 格，详见 `config/module_shop-common.toml` 的 `[shipping_bin]`。Create 可通过物品能力向实体箱投入；只有箱主可打开或破坏。当前修复包重新编号为 1.4.4-yp 测试版；该版本包含实体出货箱搜索名称、收据式结算提示及放置崩溃修复。重打包待完成，游戏内放置验证仍待确认。源码位于仓库根目录 `module-shop-shipping-crate/`。
+`module-shop-shipping-crate` 附属模组将随身出货箱与可放置的实体出货箱分开管理；实体箱固定 27 格，未配置单价的物品按每件 2 齿轮币出售。随身箱配置为三级、最多 27 格，详见 `config/module_shop-common.toml` 的 `[shipping_bin]`。Create 可通过物品能力向实体箱投入；只有箱主可打开或破坏。修复包已重新编号并作为 1.4.4-yp 测试版重新发布，包含实体出货箱搜索名称、收据式结算提示及放置崩溃修复。游戏内放置验证仍待确认。源码位于仓库根目录 `module-shop-shipping-crate/`。
 
 ## mods.manifest.json
 
