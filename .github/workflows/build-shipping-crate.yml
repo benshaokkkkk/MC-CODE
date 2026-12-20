@@ -43,8 +43,27 @@ jobs:
           git -C module-shop-core-src apply "$GITHUB_WORKSPACE/patches/module-shop-1.8.5-shipping-crate.patch"
 
       - name: Build patched Module-Shop core
+        shell: bash
         run: |
-          gradle --console=plain -p module-shop-core-src clean jar
+          set +e
+          gradle --console=plain -p module-shop-core-src clean jar > core-build.log 2>&1
+          result=$?
+          cat core-build.log
+          if [ "$result" -ne 0 ]; then
+            python3 - <<'PY'
+          import os
+          from pathlib import Path
+          lines = Path('core-build.log').read_text(errors='replace').splitlines()
+          selected = [line.strip() for line in lines if any(key in line.lower() for key in ('error:', 'symbol:', 'location:', 'required:', 'found:', 'what went wrong:', 'could not resolve', 'cannot find symbol', 'failed to'))]
+          selected = selected[-60:] or lines[-30:]
+          for line in selected:
+              safe = line.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::error title=Module-Shop core build diagnostic::{safe[:900]}')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              summary.write('## Module-Shop core build failed\n\n```text\n' + '\n'.join(selected) + '\n```\n')
+          PY
+            exit "$result"
+          fi
           core_jar=$(find module-shop-core-src/build/libs -maxdepth 1 -type f -name 'module_shop-1.8.5.jar' | head -n 1)
           test -n "$core_jar"
           cp "$core_jar" source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar
