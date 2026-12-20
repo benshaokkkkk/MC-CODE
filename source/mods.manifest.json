@@ -524,7 +524,7 @@
       "name": "模块商店 Module-Shop 1.8.5",
       "file": "bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar",
       "originalName": "Module-Shop-1.8.5-for-NeoForge-1.21.1.jar",
-      "sha1": "0e231389125b47fdc2942cbcbfb1f40b162cdc12",
+      "sha1": "de3d2fd7f23deee4b05bfb60a56c3d2ca611e4b5",
       "size": 2518036,
       "source": "bundled"
     },
@@ -732,14 +732,14 @@
       "manifestName": "reflex-neoforge-1.1.6+1.21.1.jar"
     },
     {
-      "name": "Module-Shop 实体出货箱附属 1.1.0",
-      "file": "bundled/module-shop-shipping-crate-1.1.0.jar",
-      "originalName": "module-shop-shipping-crate-1.1.0.jar",
-      "sha1": "76f910a180950cf2bae7c7f4824991040eb0e249",
-      "size": 27123,
+      "name": "Module-Shop 实体出货箱附属 1.1.1",
+      "file": "bundled/module-shop-shipping-crate-1.1.1.jar",
+      "originalName": "module-shop-shipping-crate-1.1.1.jar",
+      "sha1": "620a7a10f59335f5d2cbd61f34ffcee6b1e1a4a7",
+      "size": 27153,
       "source": "bundled",
-      "version": "1.1.0",
-      "manifestName": "module-shop-shipping-crate-1.1.0.jar"
+      "version": "1.1.1",
+      "manifestName": "module-shop-shipping-crate-1.1.1.jar"
     },
     {
       "name": "兼容补丁（整合包自带）",
