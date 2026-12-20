@@ -64,7 +64,7 @@ jobs:
             exit "$result"
           fi
           set -e
-          core_jar=$(find module-shop-core-src/build/libs -maxdepth 1 -type f -name 'module_shop-1.9.1.jar' | head -n 1)
+          core_jar=$(find module-shop-core-src/build/libs -maxdepth 1 -type f -name 'Module-Shop-1.9.1-for-NeoForge-1.21.1.jar' | head -n 1)
           test -n "$core_jar"
           echo "Core artifact: $core_jar"
           sha1sum "$core_jar"
