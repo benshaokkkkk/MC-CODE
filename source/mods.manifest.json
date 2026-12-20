@@ -521,14 +521,6 @@
       "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/bxqTIGhS/modernfix-neoforge-5.28.0%2Bmc1.21.1.jar"
     },
     {
-      "name": "模块商店 Module-Shop 1.8.5",
-      "file": "bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar",
-      "originalName": "Module-Shop-1.8.5-for-NeoForge-1.21.1.jar",
-      "sha1": "81791a676dbfaf876c47fc68ffb38c539ded3b8c",
-      "size": 2518036,
-      "source": "bundled"
-    },
-    {
       "name": "配方多态 Polymorph 1.1.0+1.21.1",
       "file": "mods/polymorph-neoforge-1.1.0+1.21.1.jar",
       "originalName": "polymorph-neoforge-1.1.0+1.21.1.jar",
@@ -732,14 +724,24 @@
       "manifestName": "reflex-neoforge-1.1.6+1.21.1.jar"
     },
     {
-      "name": "Module-Shop 实体出货箱附属 1.1.3",
-      "file": "bundled/module-shop-shipping-crate-1.1.3.jar",
-      "originalName": "module-shop-shipping-crate-1.1.3.jar",
-      "sha1": "4bba158906858185a9a3a9ebec2b0bad92e8b137",
-      "size": 27571,
+      "name": "模块商店 Module-Shop 1.9.1（整合包定制）",
+      "file": "bundled/Module-Shop-1.9.1-for-NeoForge-1.21.1.jar",
+      "originalName": "Module-Shop-1.9.1-for-NeoForge-1.21.1.jar",
+      "sha1": "7bedec4cf61c4678ee432bf311000377e7a331d3",
+      "size": 2912791,
       "source": "bundled",
-      "version": "1.1.3",
-      "manifestName": "module-shop-shipping-crate-1.1.3.jar"
+      "version": "1.9.1",
+      "manifestName": "Module-Shop-1.9.1-for-NeoForge-1.21.1.jar"
+    },
+    {
+      "name": "Module-Shop 实体出货箱附属 1.1.4",
+      "file": "bundled/module-shop-shipping-crate-1.1.4.jar",
+      "originalName": "module-shop-shipping-crate-1.1.4.jar",
+      "sha1": "304f7a4a42edbf30417e9963746dee434eacd8c1",
+      "size": 27569,
+      "source": "bundled",
+      "version": "1.1.4",
+      "manifestName": "module-shop-shipping-crate-1.1.4.jar"
     },
     {
       "name": "兼容补丁（整合包自带）",
