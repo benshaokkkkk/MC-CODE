@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["III", "BCB", "III"],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "B": { "item": "minecraft:barrel" },
+    "C": { "item": "minecraft:chest" }
+  },
+  "result": {
+    "id": "cszw_module_shop_bridge:auto_sell_box",
+    "count": 1
+  }
+}

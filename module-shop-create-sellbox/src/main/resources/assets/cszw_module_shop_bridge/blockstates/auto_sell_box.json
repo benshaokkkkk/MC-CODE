@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "cszw_module_shop_bridge:block/auto_sell_box" }
+  }
+}

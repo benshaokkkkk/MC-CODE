@@ -1,0 +1,50 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+
+group = 'top.webtools'
+version = '1.0.0'
+base.archivesName = 'cszw_module_shop_bridge'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+neoForge {
+    version = '21.1.268'
+    runs {
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+        }
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+    }
+    mods {
+        cszw_module_shop_bridge {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    compileOnly files('../source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar')
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.neoforged.net/releases' }
+}
+
+jar {
+    manifest {
+        attributes([
+            'Implementation-Title': 'cszw_module_shop_bridge',
+            'Implementation-Version': project.version
+        ])
+    }
+}

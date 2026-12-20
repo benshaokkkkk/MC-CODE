@@ -8,18 +8,18 @@
 PCL/                 PCL 启动器实例元数据
 config/              模组配置（运行时生成，可改）
 kubejs/              KubeJS 脚本与资源
-  server_scripts/sellbox_balance_migration.js  旧自制齿轮币余额的一次性迁移
-config/SellBox/                       SellBoxShop 全局价格与配置
+  server_scripts/module_shop_balance_migration.js  旧齿轮币余额迁移
+config/module_shop_create_sellbox/prices.json    Create 自动收购箱价格表
 bundled/                             整合包自带的模组 jar
 shaderpacks/         光影设置存根（光影 zip 本体不随包分发）
 options.txt          游戏内设置
-mods.manifest.json   模组清单（65 个，含校验值 / 下载地址）
+mods.manifest.json   模组清单（67 个，含校验值 / 下载地址）
 pack.json            整合包元数据（版本、加载器、材质包清单）
 ```
 
-## 功能说明：SellBoxShop（1.4.4-yp）
+## 功能说明：Module-Shop 自动收购箱（1.4.5-yp）
 
-SellBoxShop 1.6.6 提供可放置的实体出货箱，支持自动化设备向标准物品存取接口投料；有正数定价的物品会按周期自动出售。全局价格模板位于 `config/SellBox/sellbox_prices.txt`，可在游戏里手持物品使用 `/sellbox handset <价格>` 定价。箱子首次放置后要由箱主右键认领。`kubejs/server_scripts/sellbox_balance_migration.js` 只迁移尚未进入 Module-Shop 的旧版自制商店余额；从 1.4.3-yp 升级的 Module-Shop 钱包不会自动转换。
+保留 Module-Shop 1.8.5 的 `/shop`、每日商店、齿轮币钱包。新增的兼容桥模组注册 27 格实体收购箱，通过标准物品输入 capability 接收 Create 漏斗投料；箱主首次右键认领后，带有正数单价的物品每秒出售，收益通过 Module-Shop 公共经济 API 进入同一钱包。单价配置位于 `config/module_shop_create_sellbox/prices.json`；桥接尚未完成游戏内联调，建议先用备份测试存档验证。
 
 ## mods.manifest.json
 
@@ -35,8 +35,9 @@ SellBoxShop 1.6.6 提供可放置的实体出货箱，支持自动化设备向�
 ## 重新打包成 mrpack
 
 1. 按 `mods.manifest.json` 生成 `modrinth.index.json`（文件名统一用 `originalName`，不带中文前缀）
-2. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`licenses/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`；本版自带兼容补丁；SellBoxShop 通过官方 GitHub Release 下载）
-3. 把 `modrinth.index.json` 和 `overrides/` 一起 zip 成 `.mrpack`（zip 内路径用 `/`，`modrinth.index.json` 必须在根目录）
+2. 先用 Java 21 / Gradle 8.10.2 在 `module-shop-create-sellbox/` 执行 `gradle clean jar`，并将生成的 `build/libs/cszw_module_shop_bridge-1.0.0.jar` 复制到 `source/bundled/`。
+3. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`licenses/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`；本版自带 Module-Shop、自动收购箱桥接模组与兼容补丁）
+4. 把 `modrinth.index.json` 和 `overrides/` 一起 zip 成 `.mrpack`（zip 内路径用 `/`，`modrinth.index.json` 必须在根目录）
 
 ## 未包含
 

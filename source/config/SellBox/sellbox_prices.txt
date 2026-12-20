@@ -1,7 +1,0 @@
-# SellBoxShop 1.6.6 收购价模板（货币单位为 SellBoxShop 自带余额）
-# 自动售卖箱只会出售有正数定价的物品；可用 /sellbox handset <价格> 在游戏内改价。
-# 以下价格参考旧版整合包的收购价，并补充铜锭，便于 Create 自动化测试。
-minecraft:iron_ingot=8
-minecraft:copper_ingot=4
-minecraft:gold_ingot=12
-minecraft:diamond=32
