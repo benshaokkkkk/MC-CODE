@@ -40,6 +40,18 @@ jobs:
           git clone --no-checkout https://github.com/Ar-Zhe/Module-Shop.git module-shop-core-src
           git -C module-shop-core-src checkout e409d1b7375ca259ae19ef2043b9f3397d76e6f4
           git -C module-shop-core-src apply "$GITHUB_WORKSPACE/patches/module-shop-1.9.1-pack.patch"
+          # Module-Shop's settings.gradle resolves the Foojay plugin through the plugin portal;
+          # include Maven Central as well for plugin transitives such as Gson.
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('module-shop-core-src/settings.gradle')
+          text = path.read_text()
+          needle = '        gradlePluginPortal()\n'
+          if '        mavenCentral()\n' not in text:
+              if needle not in text:
+                  raise SystemExit('Could not add Maven Central to pluginManagement repositories')
+              path.write_text(text.replace(needle, needle + '        mavenCentral()\n', 1))
+          PY
 
       - name: Build patched Module-Shop core
         shell: bash
