@@ -1,28 +1,43 @@
-# 实体出货箱（Module-Shop Shipping Crate）
+# Module-Shop 实体出货箱附属模组
 
-NeoForge 1.21.1 add-on for Module-Shop 1.8.5. It adds the player-placeable **实体出货箱**. Its inventory is stored on the block entity and is independent of the player's portable Module-Shop shipping bin.
+一个由玩家独立制作的 **Module-Shop 第三方附属模组**，为 Minecraft 添加可放置的实体出货箱。它依赖 Module-Shop 提供的出货规则与经济 API，不是 Module-Shop 核心模组本身。
 
-## Placed crate behavior
+## 版本与依赖
 
-- Fixed 27 slots; no level or capacity upgrades. The player who places it becomes owner; only that player may open or break it.
-- Any item can be inserted through the UI. Items with a valid Module-Shop shipping rule use that price; items without a matching price sell for 2 gear coins each. Module-Shop anti-arbitrage currency items remain blocked. Sales settle at game midnight.
-- Create automation can insert items but cannot extract them.
-- The server config `config/module_shop_shipping_crate-server.toml` controls per-player placed-crate settlement quota. `quotaPerRefresh = 0` means unlimited (default); `quotaRefresh` supports `game_day`, `game_week`, or `never`. Each quota unit allows one loaded crate to settle once. Only crates in loaded chunks are processed.
-- A successful settlement credits the player's Module-Shop wallet and displays an in-game receipt title: green “✦ 收据 ✦” with a yellow sold-count and payout line. It does not send a chat message.
-- Breaking the block drops its stored contents. The block uses the vanilla barrel model/texture as a placeholder.
+| 项目 | 版本 |
+|---|---|
+| 附属模组 | 1.1.3 |
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1.268 |
+| Module-Shop | 1.8.5（模组 ID：`module_shop`）|
 
-## Current scope and caveats
+## 功能
 
-The Module-Shop core's portable-bin menu, level-up price display, and level-three recipe unlock are separate core-mod changes and are not implemented by this add-on alone. This repository version is not ready to publish until those core changes are integrated and the full pack is built and tested. The crafting JSON currently defines the requested iron-block / chest / barrel / diamond-block shape, but it does not itself enforce a level-three unlock.
+- **实体出货箱**：固定 27 格，不带等级或容量升级；库存独立于玩家的随身出货箱。
+- **箱主权限**：放置者成为箱主；只有箱主可以打开或破坏。破坏时，箱内物品会掉落。
+- **自动化输入**：提供 NeoForge 物品能力，允许 Create 等自动化向箱内投入物品，但不能抽取。
+- **自动结算**：在游戏内每日零点结算已加载区块中的实体箱，按 Module-Shop 出货规则和经济 API 处理；无匹配规则的普通物品按每件 2 齿轮币计价，受防套利设置保护的货币物品除外。
+- **收据提示**：箱主在线时，结算会显示绿色「✦ 收据 ✦」标题和黄色售出数量、收入金额，不发送聊天消息。
+- **中文名称**：方块和物品名称为“实体出货箱”，可按中文名称搜索；打开界面仍显示箱主名字。
 
-Physical-currency-only shipping rules are left unsold by this add-on; star-compatible rules are credited through Module-Shop's economy API. The receipt uses Minecraft's standard title overlay; the visual layout has not yet been verified in-game.
+## 构建
 
-## Build
+需要 Java 21 与 Gradle 8.10.2，并使用兼容的 Module-Shop 1.8.5 JAR 编译。
 
-Requires Java 21 and Gradle 8.10.2. From the repository root:
+- 在 MC-CODE 主仓库中，从仓库根目录运行：
 
-```sh
-gradle -p module-shop-shipping-crate clean jar
-```
+  ```sh
+  gradle -p module-shop-shipping-crate clean jar
+  ```
 
-Compile-only dependency: `source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar`.
+- 若将本项目作为独立仓库构建，请把 Module-Shop JAR 放到 `libs/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar`，再从项目根目录运行 `gradle clean jar`。该 JAR 不包含在源码包中。
+
+构建产物：`build/libs/module-shop-shipping-crate-1.1.3.jar`。
+
+## 验证状态
+
+附属模组和整合包已通过 GitHub Actions 构建。1.1.3 修复了实体箱放置时对固定长度物品列表调用 `add` 导致的崩溃；修复后的实际游戏放置行为仍待验证。
+
+## 许可证
+
+MIT，详见 [`LICENSE`](LICENSE)。
