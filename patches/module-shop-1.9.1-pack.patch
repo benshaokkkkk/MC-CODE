@@ -78,7 +78,7 @@ index 051d005..b2d192c 100644
                      preset = "";
                  }
 diff --git a/src/main/java/cn/autoforged/module_shop/client/screen/ShopScreen.java b/src/main/java/cn/autoforged/module_shop/client/screen/ShopScreen.java
-index a127923..c1e369d 100644
+index a127923..8ae9932 100644
 --- a/src/main/java/cn/autoforged/module_shop/client/screen/ShopScreen.java
 +++ b/src/main/java/cn/autoforged/module_shop/client/screen/ShopScreen.java
 @@ -2880,7 +2880,6 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
@@ -98,18 +98,38 @@ index a127923..c1e369d 100644
          for (int i = 0; i < count; i++) {
              var entry = ClientShopData.dailyShop.get(i);
              int col = i % cols;
-@@ -2927,8 +2926,8 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
-                 g.pose().pushPose();
-                 g.pose().translate(x + cardW / 2.0F, cardY + 34, 0.0F);
-                 g.pose().scale(0.8F, 0.8F, 1.0F);
+@@ -2902,7 +2901,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+             int x = startX + col * (cardW + gapX);
+             int cardY = startY + row * (cardH + gapY);
+             // 翻开状态来自服务端并持久化（需求 11），本地 flipStart / flipFrom 只负责翻牌动画。
+-            boolean flipped = entry.flipped;
++            boolean flipped = true;
+             Flip flip = flipState(i, flipped, partialTick);
+             boolean front = flip.front();
+             // 以卡牌**自身左右中点**为轴横向翻转（标准翻牌观感）。
+@@ -2922,19 +2921,12 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+                 g.renderItemDecorations(this.font, entry.stack, itemX, cardY + 6);
+                 IOStyle.centerAt(g, this.font, Component.literal(PriceDisplay.formatCompact(entry.resolvePriceSpec())),
+                         x + cardW / 2, cardY + 24, IOStyle.TEXT);
+-                // 剩余数量（小字）+ 品质（品质色）
+-                int remaining = entry.remaining();
+-                g.pose().pushPose();
+-                g.pose().translate(x + cardW / 2.0F, cardY + 34, 0.0F);
+-                g.pose().scale(0.8F, 0.8F, 1.0F);
 -                IOStyle.centerAt(g, this.font, Component.translatable("gui.module_shop.remaining", remaining),
 -                        0, 0, remaining > 0 ? IOStyle.TEXT_2 : IOStyle.RED);
-+                IOStyle.centerAt(g, this.font, Component.translatable("gui.module_shop.remaining", Component.translatable("gui.module_shop.v2.unlimited")),
-+                        0, 0, IOStyle.TEXT_2);
-                 g.pose().popPose();
+-                g.pose().popPose();
++                // 数量不限，不额外显示剩余/上限提示。
                  IOStyle.centerAt(g, this.font, Component.translatable(entry.rarity.translationKey()),
                          x + cardW / 2, cardY + 42, entry.rarity.color());
-@@ -2961,31 +2960,13 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+                 // 底部强调色标题条（物品名）
+                 IOStyle.labelBar(g, this.font, x + 3, cardY + cardH - 15, cardW - 6, 13,
+-                        IOStyle.ellipsize(this.font, Component.literal(ItemNames.display(ShopContexts.of(entry.entryKey(), entry.stack, entry.flipped, "daily"))), cardW - 12), true);
++                        IOStyle.ellipsize(this.font, Component.literal(ItemNames.display(ShopContexts.of(entry.entryKey(), entry.stack, true, "daily"))), cardW - 12), true);
+                 IOStyle.rounded(g, x + 5, cardY + 4, 3, 3, 0, border);
+             } else {
+                 // 牌背面用品质配色，让玩家不用翻开就能看出品质。
+@@ -2961,31 +2953,13 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
              } else {
                  CompoundTag extra = new CompoundTag();
                  DailyAddressing.shop(extra, entry, i);
@@ -142,7 +162,7 @@ index a127923..c1e369d 100644
      }
  
      /** 每日商店长条列表一屏能放几行（与 {@code drawDailyList} 的绘制循环同一套算法）。 */
-@@ -3033,7 +3014,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+@@ -3033,7 +3007,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
          // 第五项：长条模式显示「当前序号 / 总数」——放在底栏里、刷新按钮**左侧**，不会再被按钮盖住。
          IOStyle.right(g, this.font, Component.translatable("gui.module_shop.daily_pos",
                  Math.min(count, first + Math.max(1, drawn)), count),
@@ -151,18 +171,36 @@ index a127923..c1e369d 100644
          // 「下面还有」箭头只在**确实还有**的时候画（以前只看 drawn < count，滚到底也还在闪）。
          if (first + drawn < count) {
              markMoreBelow(cy + viewH);
-@@ -3080,8 +3061,8 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+@@ -3047,7 +3021,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+     private void drawDailyBar(GuiGraphics g, int cx, int y, int cw, int rowH, int index,
+             cn.autoforged.module_shop.data.DailyShopEntry entry, int mx, int my,
+             float partialTick) {
+-        boolean flipped = entry.flipped;
++        boolean flipped = true;
+         Flip flip = flipState(index, flipped, partialTick);
+         boolean front = flip.front();
+         // 第八轮修正：长条翻牌改成**以长条左右中点为轴**横向翻转（原来是以下边缘为轴做纵向压缩，
+@@ -3069,7 +3043,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+             g.renderItemDecorations(this.font, entry.stack, cx + 16, y + 7);
+             int rightW = Math.min(120, Math.max(80, cw / 3));
+             int priceX = cx + cw - rightW;
+-            Component name = IOStyle.ellipsize(this.font, Component.literal(ItemNames.display(ShopContexts.of(entry.entryKey(), entry.stack, entry.flipped, "daily"))), priceX - (cx + 40) - 6);
++            Component name = IOStyle.ellipsize(this.font, Component.literal(ItemNames.display(ShopContexts.of(entry.entryKey(), entry.stack, true, "daily"))), priceX - (cx + 40) - 6);
+             IOStyle.text(g, this.font, name, cx + 40, y + 6, IOStyle.TEXT);
+             IOStyle.text(g, this.font, Component.translatable(entry.rarity.translationKey()), cx + 40, y + 17, rarity);
+             if (entry.accessLocked) {
+@@ -3079,9 +3053,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+                 IOStyle.text(g, this.font, Component.literal(PriceDisplay.formatPlain(entry.resolvePriceSpec())),
                          priceX, y + 6, IOStyle.ORANGE);
              }
-             int remaining = entry.remaining();
+-            int remaining = entry.remaining();
 -            IOStyle.text(g, this.font, Component.translatable("gui.module_shop.remaining", remaining),
 -                    priceX, y + 17, remaining > 0 ? IOStyle.TEXT_2 : IOStyle.RED);
-+            IOStyle.text(g, this.font, Component.translatable("gui.module_shop.remaining", Component.translatable("gui.module_shop.v2.unlimited")),
-+                    priceX, y + 17, IOStyle.TEXT_2);
++
          } else {
              IOStyle.rounded(g, cx + 2, y, cw - 4, rowH, 8, IOStyle.CARD);
              IOStyle.rounded(g, cx + 4, y + 2, cw - 8, rowH - 4, 7, IOStyle.rarityTint(entry.rarity));
-@@ -3103,7 +3084,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+@@ -3103,7 +3075,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
          } else {
              CompoundTag extra = new CompoundTag();
              DailyAddressing.shop(extra, entry, index);
@@ -171,7 +209,7 @@ index a127923..c1e369d 100644
          }
          if (!entry.accessLocked && flipped && hover) {
              this.jeiHover = entry.stack;
-@@ -3111,16 +3092,6 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+@@ -3111,16 +3083,6 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
          }
      }
  
@@ -188,16 +226,20 @@ index a127923..c1e369d 100644
      // =========================================================== 访问锁定（旧界面）
  
      /** 旧界面：锁定标记（不新增控件，直接画一行小字）。 */
-@@ -3188,7 +3159,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+@@ -3186,11 +3148,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+             } else {
+                 drawLabelRight(g, cx + cw - 12, blockTop, Component.literal(price), IOStyle.ORANGE, numScale);
              }
-             // 需求 9：剩余可收购数量来自该物品自己的上限。
-             int remaining = entry.remaining();
+-            // 需求 9：剩余可收购数量来自该物品自己的上限。
+-            int remaining = entry.remaining();
 -            String remainText = Component.translatable("gui.module_shop.buyback_remaining", remaining).getString();
-+            String remainText = Component.translatable("gui.module_shop.buyback_remaining", Component.translatable("gui.module_shop.v2.unlimited")).getString();
-             drawLabelRight(g, cx + cw - 12, blockTop + lineH, Component.literal(remainText),
-                     remaining > 0 ? IOStyle.TEXT_2 : IOStyle.RED, numScale);
+-            drawLabelRight(g, cx + cw - 12, blockTop + lineH, Component.literal(remainText),
+-                    remaining > 0 ? IOStyle.TEXT_2 : IOStyle.RED, numScale);
++            // 每日收购不限量，不显示没有实际意义的额度文本。
              if (entry.accessLocked) {
-@@ -3216,12 +3187,9 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+                 // 需求 10.4：锁定条目不能收购，不注册命中区，悬停改为显示原因。
+                 if (IOStyle.inside(cx + 4, y, cw - 8, rowH - 4, mx, my)) {
+@@ -3216,12 +3174,9 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
              // 轨道 = 最后一张卡片的底边（每行卡片本身比行距矮 4px）。
              drawScrollBar(g, cx + cw - 2, startY, perScreen * rowH - 4, first, perScreen, list.size());
          }
@@ -212,7 +254,7 @@ index a127923..c1e369d 100644
          // 收购全清奖励进度：全部卖完可额外获得 X 奖励（每天一次）；超宽自动截断，不会压到右侧控件。
          if (ClientShopData.buybackBonusEnabled && ClientShopData.buybackBonusSpec.isValid()) {
              String bonusText = PriceDisplay.formatPlain(ClientShopData.buybackBonusSpec);
-@@ -3232,21 +3200,6 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+@@ -3232,21 +3187,6 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
              drawBarLabel(g, cx + 4, barLabelY, adminLeft - BAR_GAP, bonusLine,
                      ClientShopData.buybackBonusDone ? IOStyle.TEXT_2 : IOStyle.ORANGE);
          }
@@ -234,26 +276,28 @@ index a127923..c1e369d 100644
      }
  
      /**
-@@ -6561,7 +6514,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+@@ -6561,7 +6501,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
                      req.put("priceSpec", spec.toTag());
                      req.putString("pay_channel", ch);
                      req.putString("info", Component.translatable("gui.module_shop.buy_shop_info",
 -                            ItemNames.display(ShopContexts.of(entry.entryKey(), entry.stack, entry.flipped, "daily")), PriceDisplay.formatPlain(spec), entry.remaining()).getString());
-+                            ItemNames.display(ShopContexts.of(entry.entryKey(), entry.stack, entry.flipped, "daily")), PriceDisplay.formatPlain(spec), Component.translatable("gui.module_shop.v2.unlimited")).getString());
++                            ItemNames.display(ShopContexts.of(entry.entryKey(), entry.stack, true, "daily")), PriceDisplay.formatPlain(spec)).getString());
                      req.putBoolean("confirm_right", false);
                      openInput("buy_shop", "gui.module_shop.input.buy_quantity", req, "quantity");
                  }
-@@ -6583,7 +6536,7 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+@@ -6582,8 +6522,8 @@ public class ShopScreen extends Screen implements JeiHoverSource, ShopHost {
+                     req.putString("pay_channel", ch);
                      DailyAddressing.buyback(req, entry, idx);
                      req.putString("info", ClientHomeCurrencyState.tr("gui.module_shop.buyback_sell_info",
-                             "单价 %s · 今日剩余上限 %s 件",
+-                            "单价 %s · 今日剩余上限 %s 件",
 -                            PriceDisplay.formatPlain(spec), entry.remaining()));
-+                            PriceDisplay.formatPlain(spec), Component.translatable("gui.module_shop.v2.unlimited")));
++                            "单价 %s",
++                            PriceDisplay.formatPlain(spec)));
                  }
                  openInput("sell_buyback", "gui.module_shop.input.sell_quantity", req, "quantity");
              }
 diff --git a/src/main/java/cn/autoforged/module_shop/client/screen/shop/BuybackPage.java b/src/main/java/cn/autoforged/module_shop/client/screen/shop/BuybackPage.java
-index 2ebba30..c8f9c34 100644
+index 2ebba30..51ddb0d 100644
 --- a/src/main/java/cn/autoforged/module_shop/client/screen/shop/BuybackPage.java
 +++ b/src/main/java/cn/autoforged/module_shop/client/screen/shop/BuybackPage.java
 @@ -51,7 +51,6 @@ public final class BuybackPage implements ShopPage {
@@ -296,25 +340,41 @@ index 2ebba30..c8f9c34 100644
          bonusSetRect = null;
          bonusToggleRect = null;
          if (ClientShopData.canAdmin) {
-@@ -298,7 +281,7 @@ public final class BuybackPage implements ShopPage {
+@@ -296,12 +279,8 @@ public final class BuybackPage implements ShopPage {
+             } else {
+                 V2.text(cv, "—", V2.FS, IOStyle.TEXT_3, cols[3][0], cy, cols[3][1], Text.Align.RIGHT);
              }
-             float barW = Math.min(30.0F, cols[4][1] * 0.34F);
-             float pct = e.limit <= 0 ? 1 : e.sold / (float) e.limit;
+-            float barW = Math.min(30.0F, cols[4][1] * 0.34F);
+-            float pct = e.limit <= 0 ? 1 : e.sold / (float) e.limit;
 -            String quota = e.sold + " / " + e.limit;
-+            String quota = tr("gui.module_shop.v2.unlimited");
-             V2.bar(cv, cols[4][0] + cols[4][1] - barW, cy, barW, pct, IOStyle.BLUE);
-             V2.text(cv, quota, V2.FS_S, IOStyle.TEXT_2, cols[4][0], cy, Math.max(12.0F, cols[4][1] - barW - 4),
-                     Text.Align.RIGHT);
-@@ -361,7 +344,7 @@ public final class BuybackPage implements ShopPage {
+-            V2.bar(cv, cols[4][0] + cols[4][1] - barW, cy, barW, pct, IOStyle.BLUE);
+-            V2.text(cv, quota, V2.FS_S, IOStyle.TEXT_2, cols[4][0], cy, Math.max(12.0F, cols[4][1] - barW - 4),
+-                    Text.Align.RIGHT);
++            V2.text(cv, Integer.toString(e.sold), V2.FS_S, IOStyle.TEXT_2,
++                    cols[4][0], cy, cols[4][1], Text.Align.RIGHT);
+             if (sell > 0) {
+                 PriceDisplay.drawCell(cv, f.host().items(), spec.scale(sell), cols[5][0], cy, cols[5][1],
+                         Text.Align.RIGHT, IOStyle.GREEN, false, "+");
+@@ -361,7 +340,7 @@ public final class BuybackPage implements ShopPage {
                  V2.text(cv, have > 0 ? "×" + V2.money(have) : "—", V2.FS_XS,
                          have > 0 ? IOStyle.TEXT_2 : IOStyle.TEXT_3, cx + 4, cy + 7.0F, cw * 0.36F, Text.Align.LEFT);
              }
 -            V2.text(cv, full ? tr("gui.module_shop.v2.buyback.full") : (e.sold + "/" + e.limit),
-+            V2.text(cv, full ? tr("gui.module_shop.v2.buyback.full") : tr("gui.module_shop.v2.unlimited"),
++            V2.text(cv, full ? tr("gui.module_shop.v2.buyback.full") : "今日已收 " + e.sold,
                      V2.FS_XS, full ? IOStyle.RED : IOStyle.TEXT_3,
                      cx + cw * 0.40F, cy + 7.0F, cw * 0.60F - 14, Text.Align.RIGHT);
  
-@@ -409,11 +392,6 @@ public final class BuybackPage implements ShopPage {
+@@ -375,8 +354,7 @@ public final class BuybackPage implements ShopPage {
+                     cx + 3, cy + 34.5F, cw - 6, Text.Align.CENTER);
+             PriceDisplay.drawCard(cv, f.host().items(), e.resolvePriceSpec(), cx + 3, cy + 44.5F, cx + cw * 0.5F,
+                     cw - 6, 1.0F, full ? IOStyle.TEXT_3 : IOStyle.ORANGE, full);
+-            float pct = e.limit <= 0 ? 1.0F : e.sold / (float) e.limit;
+-            V2.bar(cv, cx + 5, cy + 50.5F, cw - 10, pct, full ? IOStyle.TEXT_3 : (have > 0 ? IOStyle.GREEN : IOStyle.BLUE));
++
+         });
+     }
+ 
+@@ -409,11 +387,6 @@ public final class BuybackPage implements ShopPage {
                  confirmSellAll(f);
                  return true;
              }
@@ -327,7 +387,7 @@ index 2ebba30..c8f9c34 100644
                  ClickSound.play();
                  f.host().action("buyback_bonus_set", null);
 diff --git a/src/main/java/cn/autoforged/module_shop/client/screen/shop/DailyPage.java b/src/main/java/cn/autoforged/module_shop/client/screen/shop/DailyPage.java
-index df0207e..09aa5ba 100644
+index df0207e..a25f9b4 100644
 --- a/src/main/java/cn/autoforged/module_shop/client/screen/shop/DailyPage.java
 +++ b/src/main/java/cn/autoforged/module_shop/client/screen/shop/DailyPage.java
 @@ -23,26 +23,17 @@ import java.util.List;
@@ -358,11 +418,38 @@ index df0207e..09aa5ba 100644
  
      @Override
      public String id() {
-@@ -91,14 +82,9 @@ public final class DailyPage implements ShopPage {
+@@ -69,19 +60,16 @@ public final class DailyPage implements ShopPage {
+     }
+ 
+     private static boolean flipped(int index) {
+-        return index >= 0 && index < ClientShopData.dailyShop.size() && ClientShopData.dailyShop.get(index).flipped;
++        return index >= 0 && index < ClientShopData.dailyShop.size();
+     }
+ 
+-    private static boolean matchesEntry(DailyShopEntry e, boolean fl) {
++    private static boolean matchesEntry(DailyShopEntry e) {
+         if (query == null || query.isBlank()) {
+             return true;
+         }
+         String rarity = Component.translatable(e.rarity.translationKey()).getString();
+-        if (!fl) {
+-            return PageKit.matchesQuery(query, rarity, "???");
+-        }
+         for (String word : query.trim().split("\\s+")) {
+-            if (!word.isEmpty() && !PageKit.matchesItemQuery(ShopContexts.of(e.entryKey(), e.stack, e.flipped, "daily"), word) && !PageKit.matchesQuery(word, rarity)) {
++            if (!word.isEmpty() && !PageKit.matchesItemQuery(ShopContexts.of(e.entryKey(), e.stack, true, "daily"), word) && !PageKit.matchesQuery(word, rarity)) {
+                 return false;
+             }
+         }
+@@ -91,14 +79,13 @@ public final class DailyPage implements ShopPage {
      @Override
      public void render(Canvas c, PageFrame f) {
          List<DailyShopEntry> list = ClientShopData.dailyShop;
 -        int open = 0;
++        // 出售架公开展示所有商品：忽略旧存档/旧服务端遗留的未翻牌状态。
++        for (DailyShopEntry entry : list) {
++            entry.flipped = true;
++        }
          shown = new ArrayList<>();
          for (int i = 0; i < list.size(); i++) {
 -            boolean fl = flipped(i);
@@ -370,11 +457,11 @@ index df0207e..09aa5ba 100644
 -                open++;
 -            }
 -            if ((filter == 0 || (filter == 1 && fl) || (filter == 2 && !fl)) && matchesEntry(list.get(i), fl)) {
-+            if (matchesEntry(list.get(i), true)) {
++            if (matchesEntry(list.get(i))) {
                  shown.add(i);
              }
          }
-@@ -108,7 +94,7 @@ public final class DailyPage implements ShopPage {
+@@ -108,7 +95,7 @@ public final class DailyPage implements ShopPage {
              if (e.flipped) batch.offer(e.entryKey(), e.revision, e.stack, e.resolvePriceSpec(),
                      !e.accessLocked && e.remaining() > 0);
          }
@@ -383,7 +470,7 @@ index df0207e..09aa5ba 100644
          float top = f.y() + V2.BAR;
          float bottom = f.y() + f.h() - V2.FOOT;
          if (UIViewMode.isGrid()) {
-@@ -126,60 +112,26 @@ public final class DailyPage implements ShopPage {
+@@ -126,75 +113,41 @@ public final class DailyPage implements ShopPage {
          return f.mouseX() >= x && f.mouseX() < x + w && f.mouseY() >= y && f.mouseY() < y + h;
      }
  
@@ -451,43 +538,147 @@ index df0207e..09aa5ba 100644
      }
  
      private void drawTable(Canvas c, PageFrame f, float x, float y, float w, float h) {
-@@ -254,13 +206,10 @@ public final class DailyPage implements ShopPage {
+-        float actW = Math.max(40.0F, Math.max(V2.buttonWidth(tr("gui.module_shop.v2.daily.flip")),
+-                Math.max(V2.buttonWidth(tr("gui.module_shop.v2.buy")), V2.buttonWidth(tr("gui.module_shop.v2.daily.done")))));
++        float actW = Math.max(40.0F,
++                Math.max(V2.buttonWidth(tr("gui.module_shop.v2.buy")), V2.buttonWidth(tr("gui.module_shop.v2.daily.done"))));
+         float gap = 5.0F;
+-        float[][] baseCols = V2.columns(x, w - actW - gap - 14, 10, gap, 14, 0, 46, 66, 40, 80);
+-        float[][] cols = new float[7][2];
+-        System.arraycopy(baseCols, 0, cols, 0, 6);
+-        cols[6][0] = x + w - 10 - actW;
+-        cols[6][1] = actW;
++        float[][] baseCols = V2.columns(x, w - actW - gap - 14, 10, gap, 14, 0, 46, 66, 80);
++        float[][] cols = new float[6][2];
++        System.arraycopy(baseCols, 0, cols, 0, baseCols.length);
++        cols[5][0] = x + w - 10 - actW;
++        cols[5][1] = actW;
+         String[] heads = {"", tr("gui.module_shop.v2.col.item"), tr("gui.module_shop.v2.col.rarity"),
+-                tr("gui.module_shop.v2.col.price"), tr("gui.module_shop.v2.col.left"), tr("gui.module_shop.v2.col.bought"), ""};
++                tr("gui.module_shop.v2.col.price"), tr("gui.module_shop.v2.col.bought"), ""};
+         Text.Align[] al = {Text.Align.LEFT, Text.Align.LEFT, Text.Align.LEFT, Text.Align.RIGHT, Text.Align.RIGHT,
+-                Text.Align.RIGHT, Text.Align.RIGHT};
++                Text.Align.RIGHT};
+         TABLE.layout(x, y, w, h, cols, heads, al, null);
+         if (shown.isEmpty()) {
+             V2.tableHead(c, x, y, w, cols, heads, al, -1, false);
+@@ -208,22 +161,21 @@ public final class DailyPage implements ShopPage {
+             DailyShopEntry e = list.get(index);
+             f.host().items().batchRow(e.entryKey(), f.x(), ry, f.w(), V2.ROW);
+             float cy = ry + V2.ROW / 2;
+-            if (e.flipped) PageKit.favorite(TABLE, cv, row, e.entryKey(), cols[6][0] - 8, cy);
++            if (e.flipped) PageKit.favorite(TABLE, cv, row, e.entryKey(), cols[5][0] - 8, cy);
+             int rc = IOStyle.rarity(e.rarity);
+             Draw.fill(cv, cols[0][0] - 5, ry + 3, 1.5F, V2.ROW - 6, 0.75F, rc);
+-            boolean fl = flipped(index);
+             String rarity = Component.translatable(e.rarity.translationKey()).getString();
+-            float right = cols[6][0] + cols[6][1];
++            float right = cols[5][0] + cols[5][1];
+             if (e.accessLocked) {
+                 // 需求 10.4：被策略锁定的条目只展示内容与锁定标记，不提供翻牌/购买入口。
+-                var displayCtx = ShopContexts.of(e.entryKey(), e.stack, e.flipped, "daily");
++                var displayCtx = ShopContexts.of(e.entryKey(), e.stack, true, "daily");
+                 f.host().items().row(displayCtx, e.revision, f.x(), ry, f.w(), V2.ROW);
+                 ShopItemVisuals.drawSlot(cv, f.host().items(), displayCtx,
+                         cols[0][0], ry + (V2.ROW - V2.ICON) / 2, V2.ICON, V2.ICON, 1, true, true, e.revision, V2.ICON);
+                 V2.text(cv, ItemNames.display(displayCtx), V2.FS, IOStyle.TEXT_3,
+                         cols[1][0], cy, cols[1][1], Text.Align.LEFT);
+                 V2.bold(cv, rarity, V2.FS_S, rc, cols[2][0], cy, cols[2][1], Text.Align.LEFT);
+-                for (int i = 3; i <= 5; i++) {
++                for (int i = 3; i <= 4; i++) {
+                     V2.text(cv, "—", V2.FS_S, IOStyle.TEXT_3, cols[i][0], cy, cols[i][1], Text.Align.RIGHT);
+                 }
+                 TABLE.button(cv, row, "locked", PageKit.lockedLabel(), V2.Btn.DISABLED, right, ry, hover);
+@@ -231,19 +183,8 @@ public final class DailyPage implements ShopPage {
+                         && f.mouseX() >= cols[1][0] && f.mouseX() < right, e.lockReason);
+                 return;
+             }
+-            if (!fl) {
+-                Draw.fill(cv, cols[0][0], ry + (V2.ROW - V2.ICON) / 2, V2.ICON, V2.ICON, 2, Draw.alpha(rc, 0.18F));
+-                V2.bold(cv, "?", V2.FS, rc, cols[0][0], cy, V2.ICON, Text.Align.CENTER);
+-                V2.text(cv, "？？？", V2.FS, IOStyle.TEXT_3, cols[1][0], cy, cols[1][1], Text.Align.LEFT);
+-                V2.bold(cv, rarity, V2.FS_S, rc, cols[2][0], cy, cols[2][1], Text.Align.LEFT);
+-                for (int i = 3; i <= 5; i++) {
+-                    V2.text(cv, "？", V2.FS_S, IOStyle.TEXT_3, cols[i][0], cy, cols[i][1], Text.Align.RIGHT);
+-                }
+-                TABLE.button(cv, row, "flip", tr("gui.module_shop.v2.daily.flip"), V2.Btn.NORMAL, right, ry, hover);
+-                return;
+-            }
+             int left = e.remaining();
+-            var displayCtx = ShopContexts.of(e.entryKey(), e.stack, e.flipped, "daily");
++            var displayCtx = ShopContexts.of(e.entryKey(), e.stack, true, "daily");
+             f.host().items().row(displayCtx, e.revision, f.x(), ry, f.w(), V2.ROW);
+             ShopItemVisuals.drawSlot(cv, f.host().items(), displayCtx,
+                     cols[0][0], ry + (V2.ROW - V2.ICON) / 2, V2.ICON, V2.ICON, 1, true, true, e.revision, V2.ICON);
+@@ -254,13 +195,8 @@ public final class DailyPage implements ShopPage {
              boolean can = PriceDisplay.canAfford(spec, 1);
              PriceDisplay.drawCell(cv, f.host().items(), spec, cols[3][0], cy, cols[3][1], Text.Align.RIGHT,
                      left > 0 ? (can ? IOStyle.ORANGE : IOStyle.RED) : IOStyle.TEXT_3, left <= 0);
 -            V2.text(cv, String.valueOf(left), V2.FS, left > 0 ? IOStyle.TEXT : IOStyle.RED, cols[4][0], cy, cols[4][1],
-+            V2.text(cv, tr("gui.module_shop.v2.unlimited"), V2.FS, IOStyle.TEXT, cols[4][0], cy, cols[4][1],
-                     Text.Align.RIGHT);
+-                    Text.Align.RIGHT);
 -            float barW = Math.min(28.0F, cols[5][1] * 0.34F);
 -            float pct = e.limit <= 0 ? 1 : e.bought / (float) e.limit;
 -            V2.bar(cv, cols[5][0] + cols[5][1] - barW, cy, barW, pct, left > 0 ? IOStyle.BLUE : IOStyle.TEXT_3);
 -            V2.text(cv, e.bought + " / " + e.limit, V2.FS_S, IOStyle.TEXT_2, cols[5][0], cy,
 -                    Math.max(12.0F, cols[5][1] - barW - 4), Text.Align.RIGHT);
-+            V2.text(cv, Integer.toString(e.bought), V2.FS_S, IOStyle.TEXT_2, cols[5][0], cy,
-+                    cols[5][1], Text.Align.RIGHT);
++            V2.text(cv, Integer.toString(e.bought), V2.FS_S, IOStyle.TEXT_2, cols[4][0], cy,
++                    cols[4][1], Text.Align.RIGHT);
              if (left > 0) {
                  TABLE.button(cv, row, "buy", tr("gui.module_shop.v2.buy"), V2.Btn.NORMAL, right, ry, hover);
              } else {
-@@ -341,7 +290,7 @@ public final class DailyPage implements ShopPage {
+@@ -312,7 +248,7 @@ public final class DailyPage implements ShopPage {
+                     CardGrid.cardBg(cv, cx, cy, cw, ch, hover, rc, false, true);
+                     if (e.flipped) PageKit.favorite(GRID, cv, card, e.entryKey(), cx + cw - 7, cy + 7);
+                     V2.bold(cv, rarity, V2.FS_XS, rc, cx + 4, cy + 7.0F, cw - 18, Text.Align.LEFT);
+-                    var displayCtx = ShopContexts.of(e.entryKey(), e.stack, e.flipped, "daily");
++                    var displayCtx = ShopContexts.of(e.entryKey(), e.stack, true, "daily");
+                     f.host().items().row(displayCtx, e.revision, cx, cy, cw, ch);
+                     ShopItemVisuals.drawSlot(cv, f.host().items(), displayCtx,
+                             cx + 4, cy + 13.0F, cw - 8, 18, 1, true, true, e.revision, 16.0F);
+@@ -323,29 +259,16 @@ public final class DailyPage implements ShopPage {
+                     PageKit.lockTooltip(f.host(), hover > 0.4F, e.lockReason);
+                     return;
+                 }
+-                if (!flipped(index) || t < 0.5F) {
+-                    CardGrid.cardBg(cv, cx, cy, cw, ch, hover, rc, true, false);
+-                    V2.bold(cv, rarity, V2.FS_XS, rc, cx + 4, cy + 7.0F, cw - 8, Text.Align.LEFT);
+-                    float box = 16.0F;
+-                    float bx = cx + (cw - box) * 0.5F;
+-                    float by = cy + 13.0F;
+-                    Draw.fill(cv, bx, by, box, box, 3.0F, Draw.alpha(rc, 0.16F));
+-                    Draw.stroke(cv, bx, by, box, box, 3.0F, 0.5F, Draw.alpha(rc, 0.45F));
+-                    V2.bold(cv, "?", V2.FS_T, rc, bx, by + box * 0.5F, box, Text.Align.CENTER);
+-                    V2.text(cv, "???", V2.FS_S, IOStyle.TEXT_2, cx + 3, cy + 34.5F, cw - 6, Text.Align.CENTER);
+-                    V2.bold(cv, tr("gui.module_shop.v2.daily.flip"), V2.FS_XS, hover > 0.4F ? IOStyle.BLUE : IOStyle.TEXT_3,
+-                            cx + 3, cy + 45.0F, cw - 6, Text.Align.CENTER);
+-                    return;
+-                }
++
+                 int left = e.remaining();
                  CardGrid.cardBg(cv, cx, cy, cw, ch, hover, rc, left > 0, left <= 0);
                  if (e.flipped) PageKit.favorite(GRID, cv, card, e.entryKey(), cx + cw - 7, cy + 7);
                  V2.bold(cv, rarity, V2.FS_XS, left > 0 ? rc : Draw.alpha(rc, 0.55F), cx + 4, cy + 7.0F, cw * 0.36F, Text.Align.LEFT);
 -                V2.text(cv, e.bought + "/" + e.limit, V2.FS_XS, left > 0 ? IOStyle.TEXT_3 : IOStyle.RED,
-+                V2.text(cv, tr("gui.module_shop.v2.unlimited"), V2.FS_XS, IOStyle.TEXT_3,
++                V2.text(cv, "已购 " + e.bought, V2.FS_XS, IOStyle.TEXT_3,
                          cx + cw * 0.40F, cy + 7.0F, cw * 0.60F - 14, Text.Align.RIGHT);
  
                  float iconSize = 16.0F;
-@@ -374,8 +323,7 @@ public final class DailyPage implements ShopPage {
+-                var displayCtx = ShopContexts.of(e.entryKey(), e.stack, e.flipped, "daily");
++                var displayCtx = ShopContexts.of(e.entryKey(), e.stack, true, "daily");
+                 f.host().items().row(displayCtx, e.revision, cx, cy, cw, ch);
+                 // The card canvas is already compressed. Draw the slot in page coordinates so
+                 // the image, vanilla model and hit rectangle all receive the same single scale.
+@@ -374,8 +297,7 @@ public final class DailyPage implements ShopPage {
                      V2.bold(cv, tr("gui.module_shop.v2.daily.done"), V2.FS, IOStyle.TEXT_3,
                              cx + 3, cy + 44.5F, cw - 6, Text.Align.CENTER);
                  }
 -                float pct = e.limit <= 0 ? 1.0F : e.bought / (float) e.limit;
 -                V2.bar(cv, cx + 5, cy + 50.5F, cw - 10, pct, left > 0 ? IOStyle.BLUE : IOStyle.TEXT_3);
-+                V2.text(cv, tr("gui.module_shop.v2.unlimited"), V2.FS_XS, IOStyle.TEXT_2, cx + 3, cy + 50.5F, cw - 6, Text.Align.CENTER);
++
              } finally {
                  cv.restoreToCount(saved);
              }
-@@ -395,33 +343,6 @@ public final class DailyPage implements ShopPage {
+@@ -395,33 +317,6 @@ public final class DailyPage implements ShopPage {
              search.blur();
          }
          if (button == 0) {
@@ -521,7 +712,7 @@ index df0207e..09aa5ba 100644
              if (UIViewMode.isGrid() ? GRID.pressBar(mx, my) : TABLE.pressBar(mx, my)) {
                  return true;
              }
-@@ -442,19 +363,15 @@ public final class DailyPage implements ShopPage {
+@@ -442,19 +337,15 @@ public final class DailyPage implements ShopPage {
              if (ClientShopData.dailyShop.get(index).accessLocked) {
                  return true;
              }
@@ -549,7 +740,7 @@ index df0207e..09aa5ba 100644
              return true;
          }
          ListTable.Hit hit = TABLE.click(mx, my);
-@@ -474,12 +391,10 @@ public final class DailyPage implements ShopPage {
+@@ -474,12 +365,10 @@ public final class DailyPage implements ShopPage {
          }
          ClickSound.play();
          CompoundTag extra = new CompoundTag();
@@ -739,9 +930,60 @@ index a11c2e3..480ca2c 100644
              return 0;
          }
 diff --git a/src/main/resources/assets/module_shop/lang/en_us.json b/src/main/resources/assets/module_shop/lang/en_us.json
-index fbb914a..1402782 100644
+index fbb914a..122890a 100644
 --- a/src/main/resources/assets/module_shop/lang/en_us.json
 +++ b/src/main/resources/assets/module_shop/lang/en_us.json
+@@ -478,7 +478,7 @@
+   "gui.module_shop.mail.desc.auction_sold": "Your auction %2$s sold; you earned %3$s.",
+   "gui.module_shop.mail.desc.default": "Mail: %s",
+   "gui.module_shop.input.buy_quantity": "Buy quantity",
+-  "gui.module_shop.buy_shop_info": "%s  unit %s  remaining today %s",
++  "gui.module_shop.buy_shop_info": "%s · Unit price %s",
+   "gui.module_shop.auction_last_bid": "last %s",
+   "gui.module_shop.auction_current_bid": "Current %s",
+   "gui.module_shop.bid_min": "Min bid %s",
+@@ -1264,11 +1264,11 @@
+   "gui.module_shop.v2.sell": "Sell",
+   "gui.module_shop.v2.col.buyback_item": "Wanted item",
+   "gui.module_shop.v2.col.have": "In bag",
+-  "gui.module_shop.v2.col.quota": "Sold today / cap",
++  "gui.module_shop.v2.col.quota": "Sold today",
+   "gui.module_shop.v2.col.gain": "Sell-all value",
+   "gui.module_shop.v2.col.rarity": "Rarity",
+-  "gui.module_shop.v2.col.left": "Left",
+-  "gui.module_shop.v2.col.bought": "Bought / limit",
++  "gui.module_shop.v2.col.left": "",
++  "gui.module_shop.v2.col.bought": "Bought",
+   "gui.module_shop.v2.buyback.have": "In bag",
+   "gui.module_shop.v2.buyback.full": "Full",
+   "gui.module_shop.v2.buyback.sell_all": "Sell all…",
+@@ -1281,7 +1281,7 @@
+   "gui.module_shop.v2.buyback.sell_all_body": "Sell %s kinds from your bag for about +%s:%s\n\nItems are taken by type (enchanted or renamed ones count too); the chat message shows the final result.",
+   "gui.module_shop.v2.daily.open": "Revealed",
+   "gui.module_shop.v2.daily.closed": "Hidden",
+-  "gui.module_shop.v2.daily.flip": "Reveal",
++  "gui.module_shop.v2.daily.flip": "Buy",
+   "gui.module_shop.v2.daily.flip_all": "Reveal all",
+   "gui.module_shop.v2.daily.done": "Sold out",
+   "gui.module_shop.v2.daily.refresh_info": "Refreshed %s / %s today · %s each",
+@@ -1434,7 +1434,7 @@
+   "gui.module_shop.view.to_grid": "View: List (Click for Grid)",
+   "gui.module_shop.view.to_list": "View: Grid (Click for List)",
+   "gui.module_shop.v2.sort.default": "Default",
+-  "gui.module_shop.v2.daily.tap_flip": "Click to flip",
++  "gui.module_shop.v2.daily.tap_flip": "Click to buy",
+   "gui.module_shop.v2.card.bag": "Bag %s",
+   "gui.module_shop.v2.card.gain": "Gain %s",
+   "gui.module_shop.v2.card.sold_rev": "Sold %s · %s",
+@@ -1617,7 +1617,7 @@
+   "gui.module_shop.input.prefix_cost": "Total Due ",
+   "gui.module_shop.input.sell_total_preview": "Est. Payout: %s",
+   "gui.module_shop.input.buy_total_preview": "Total Due: %s%s",
+-  "gui.module_shop.buyback_sell_info": "Unit %s · Remaining today: %s",
++  "gui.module_shop.buyback_sell_info": "Unit price %s",
+   "gui.module_shop.batch.dual_tip": "Configure Star/Coin pricing after Confirm",
+   "gui.module_shop.auction.cfg_phys_note": "Fixed fees & start bounds apply to Star Coin baseline; coin auctions settle percentage fees in their own tier",
+   "gui.module_shop.sys_costs.title": "System Cost Rules (Dual Ledgers)",
 @@ -2074,5 +2074,7 @@
    "batch.module_shop.INSUFFICIENT_STOCK": "Insufficient stock",
    "batch.module_shop.LIMIT_EXCEEDED": "Purchase limit exceeded",
@@ -752,7 +994,7 @@ index fbb914a..1402782 100644
 +  "gui.module_shop.v2.daily.count": "Items: %s"
  }
 diff --git a/src/main/resources/assets/module_shop/lang/zh_cn.json b/src/main/resources/assets/module_shop/lang/zh_cn.json
-index 57c594f..b98f446 100644
+index 57c594f..50e2db5 100644
 --- a/src/main/resources/assets/module_shop/lang/zh_cn.json
 +++ b/src/main/resources/assets/module_shop/lang/zh_cn.json
 @@ -82,14 +82,14 @@
@@ -820,6 +1062,15 @@ index 57c594f..b98f446 100644
    "gui.module_shop.admin_empty": "还没有配置任何条目",
    "gui.module_shop.admin_add": "添加条目",
    "gui.module_shop.admin_hint": "左键编辑价值/品质/数量 | 右键打开菜单",
+@@ -478,7 +478,7 @@
+   "gui.module_shop.mail.desc.auction_sold": "你拍卖的 %2$s 竞拍成功，获得 %3$s。",
+   "gui.module_shop.mail.desc.default": "收到邮件：%s",
+   "gui.module_shop.input.buy_quantity": "购买数量",
+-  "gui.module_shop.buy_shop_info": "%s　单价 %s　今日剩余 %s",
++  "gui.module_shop.buy_shop_info": "%s　单价 %s",
+   "gui.module_shop.auction_last_bid": "上次 %s",
+   "gui.module_shop.auction_current_bid": "当前 %s",
+   "gui.module_shop.bid_min": "最低出价 %s",
 @@ -496,8 +496,8 @@
    "gui.module_shop.notify.mail": "邮箱提醒",
    "gui.module_shop.notify.auction": "拍卖提醒",
@@ -831,7 +1082,21 @@ index 57c594f..b98f446 100644
    "gui.module_shop.notify.wallet": "钱包提醒",
    "gui.module_shop.notify.trade": "交易请求提醒",
    "gui.module_shop.notify.on": "开",
-@@ -1275,7 +1275,7 @@
+@@ -1264,29 +1264,29 @@
+   "gui.module_shop.v2.sell": "卖出",
+   "gui.module_shop.v2.col.buyback_item": "收购物品",
+   "gui.module_shop.v2.col.have": "背包持有",
+-  "gui.module_shop.v2.col.quota": "今日已收 / 上限",
++  "gui.module_shop.v2.col.quota": "今日已收",
+   "gui.module_shop.v2.col.gain": "全卖可得",
+   "gui.module_shop.v2.col.rarity": "稀有度",
+-  "gui.module_shop.v2.col.left": "剩余",
+-  "gui.module_shop.v2.col.bought": "已购 / 限购",
++  "gui.module_shop.v2.col.left": "",
++  "gui.module_shop.v2.col.bought": "已购",
+   "gui.module_shop.v2.buyback.have": "背包里有",
+   "gui.module_shop.v2.buyback.full": "已收满",
+   "gui.module_shop.v2.buyback.sell_all": "全部卖出…",
    "gui.module_shop.v2.buyback.bonus_on": "全清奖励：开",
    "gui.module_shop.v2.buyback.bonus_off": "全清奖励：关",
    "gui.module_shop.v2.buyback.can_sell": "背包可卖 %s 种，合计 +%s",
@@ -840,7 +1105,11 @@ index 57c594f..b98f446 100644
    "gui.module_shop.v2.buyback.more": "……另外还有 %s 种",
    "gui.module_shop.v2.buyback.sell_all_title": "确认全部卖出",
    "gui.module_shop.v2.buyback.sell_all_body": "将卖出背包里 %s 种收购品，预计到账 +%s：%s\n\n按物品种类扣背包（附魔、改名的同种物品也会被卖出），实际以聊天栏提示为准。",
-@@ -1286,7 +1286,7 @@
+   "gui.module_shop.v2.daily.open": "已翻开",
+   "gui.module_shop.v2.daily.closed": "未翻开",
+-  "gui.module_shop.v2.daily.flip": "翻开",
++  "gui.module_shop.v2.daily.flip": "购买",
+   "gui.module_shop.v2.daily.flip_all": "全部翻开",
    "gui.module_shop.v2.daily.done": "已买完",
    "gui.module_shop.v2.daily.refresh_info": "今日已刷新 %s / %s 次 · 每次 %s",
    "gui.module_shop.v2.daily.refresh_none": "今日刷新次数已用完（%s 次）",
@@ -849,6 +1118,15 @@ index 57c594f..b98f446 100644
    "gui.module_shop.v2.edit": "编辑",
    "gui.module_shop.v2.remove": "删除",
    "gui.module_shop.v2.col.daily_cap": "每日份数",
+@@ -1434,7 +1434,7 @@
+   "gui.module_shop.view.to_grid": "当前：列表视图（点击切换为方块视图）",
+   "gui.module_shop.view.to_list": "当前：方块视图（点击切换为列表视图）",
+   "gui.module_shop.v2.sort.default": "默认排序",
+-  "gui.module_shop.v2.daily.tap_flip": "点击翻开牌面",
++  "gui.module_shop.v2.daily.tap_flip": "点击购买商品",
+   "gui.module_shop.v2.card.bag": "背包 %s",
+   "gui.module_shop.v2.card.gain": "可得 %s",
+   "gui.module_shop.v2.card.sold_rev": "已售 %s · %s",
 @@ -1577,7 +1577,7 @@
    "msg.module_shop.phys_save_failed": "写入 physical_currency.json 失败，请检查文件权限",
    "msg.module_shop.phys_save_invalid": "实体货币配置无效：%s",
@@ -858,6 +1136,15 @@ index 57c594f..b98f446 100644
    "msg.module_shop.redeem_updated": "已更新兑换码：%s",
    "tab.module_shop.home": "个人主页",
    "gui.module_shop.v2.phys_ledger": "实体货币",
+@@ -1617,7 +1617,7 @@
+   "gui.module_shop.input.prefix_cost": "总计应付 ",
+   "gui.module_shop.input.sell_total_preview": "预计入账：%s",
+   "gui.module_shop.input.buy_total_preview": "总计应付：%s%s",
+-  "gui.module_shop.buyback_sell_info": "单价 %s · 今日剩余上限 %s 件",
++  "gui.module_shop.buyback_sell_info": "单价 %s",
+   "gui.module_shop.batch.dual_tip": "点确认后配星币/实体币价格",
+   "gui.module_shop.auction.cfg_phys_note": "固定收费/起拍范围仅作星币基准；实体币拍卖按各自档位枚数结算百分比手续费",
+   "gui.module_shop.sys_costs.title": "系统费用设置（双独立账本）",
 @@ -1680,7 +1680,7 @@
    "msg.module_shop.buyback_all_bonus_spec": "今日收购清单全部完成！额外奖励 %s",
    "msg.module_shop.bought_spec": "花费 %s 购买 %s",
