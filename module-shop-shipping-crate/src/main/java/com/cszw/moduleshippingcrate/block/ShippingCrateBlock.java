@@ -78,7 +78,7 @@ public final class ShippingCrateBlock extends BaseEntityBlock {
                 default -> MenuType.GENERIC_9x6;
             };
             return new ChestMenu(menuType, id, inventory, container, rows);
-        }, Component.translatable("block.module_shop_shipping_crate.shipping_crate",
+        }, Component.translatable("gui.module_shop_shipping_crate.shipping_crate.title",
                 crate.getOwnerName()));
         serverPlayer.openMenu(provider, pos);
         return true;

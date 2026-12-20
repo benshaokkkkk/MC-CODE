@@ -1,6 +1,7 @@
 {
-  "block.module_shop_shipping_crate.shipping_crate": "%s",
+  "block.module_shop_shipping_crate.shipping_crate": "Physical Shipping Crate",
   "item.module_shop_shipping_crate.shipping_crate": "Physical Shipping Crate",
+  "gui.module_shop_shipping_crate.shipping_crate.title": "%s",
   "message.module_shop_shipping_crate.not_owner": "This physical shipping crate belongs to %s. Only its owner may open it.",
   "message.module_shop_shipping_crate.sold": "Physical shipping crate sold %s items, earned +%s %s"
 }

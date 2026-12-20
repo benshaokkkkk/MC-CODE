@@ -16,7 +16,7 @@
 
 ## 下载安装
 
-在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.2.mrpack`，或已发布测试版 `chongsheng-gaoji-zhiwang-1.4.4-yp.mrpack`，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。当前工作分支正在准备 `1.4.6-yp` 候选版，尚未构建发布；`1.4.3-yp` 与 `1.4.4-yp` 是平辈独立测试版，存档与钱包不自动迁移。
+在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.2.mrpack`，或已发布测试版 `chongsheng-gaoji-zhiwang-1.4.4-yp.mrpack`，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。当前工作分支正在准备 `1.4.7-yp` 修复候选版，尚未构建发布；`1.4.3-yp` 与 `1.4.4-yp` 是平辈独立测试版，存档与钱包不自动迁移。
 
 **开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；若使用 1.4.4-yp 测试版客户端，则下载同页的 `chongsheng-gaoji-zhiwang-1.4.4-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
 
