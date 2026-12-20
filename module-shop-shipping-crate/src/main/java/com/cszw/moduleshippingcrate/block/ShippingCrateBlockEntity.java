@@ -11,7 +11,11 @@ import com.cszw.moduleshippingcrate.registry.ModContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -159,10 +163,23 @@ public final class ShippingCrateBlockEntity extends BlockEntity {
         ServerPlayer online = level.getServer().getPlayerList().getPlayer(owner);
         if (online != null) {
             long actual = payout.value() == null ? total : payout.value();
-            online.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "message.module_shop_shipping_crate.sold", soldCount, actual,
-                    ModuleShopApi.economy().currencyName()), true);
+            showReceipt(online, soldCount, actual, ModuleShopApi.economy().currencyName());
         }
+    }
+
+    private static void showReceipt(ServerPlayer player, int soldCount, long amount, String currencyName) {
+        var connection = player.connection;
+        connection.send(new ClientboundSetTitlesAnimationPacket(5, 70, 15));
+        connection.send(new ClientboundSetSubtitleTextPacket(net.minecraft.network.chat.Component.translatable(
+                "message.module_shop_shipping_crate.receipt.details", soldCount, currencyName, amount)
+                .withStyle(ChatFormatting.YELLOW).withStyle(ChatFormatting.BOLD)));
+        connection.send(new ClientboundSetTitleTextPacket(net.minecraft.network.chat.Component.literal("✦ ")
+                .withStyle(ChatFormatting.GREEN).withStyle(ChatFormatting.BOLD)
+                .append(net.minecraft.network.chat.Component.translatable(
+                        "message.module_shop_shipping_crate.receipt.title")
+                        .withStyle(ChatFormatting.GREEN).withStyle(ChatFormatting.BOLD))
+                .append(net.minecraft.network.chat.Component.literal(" ✦")
+                        .withStyle(ChatFormatting.GREEN).withStyle(ChatFormatting.BOLD))));
     }
 
     private boolean isEmpty() {

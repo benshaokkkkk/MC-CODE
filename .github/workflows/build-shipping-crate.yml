@@ -112,8 +112,8 @@ jobs:
 
       - name: Bundle add-on and update 1.4.7-yp metadata
         run: |
-          rm -f source/bundled/module-shop-shipping-crate-1.0.0.jar source/bundled/module-shop-shipping-crate-1.1.0.jar
-          cp module-shop-shipping-crate/build/libs/module-shop-shipping-crate-1.1.1.jar source/bundled/
+          rm -f source/bundled/module-shop-shipping-crate-1.0.0.jar source/bundled/module-shop-shipping-crate-1.1.0.jar source/bundled/module-shop-shipping-crate-1.1.1.jar
+          cp module-shop-shipping-crate/build/libs/module-shop-shipping-crate-1.1.2.jar source/bundled/
           node scripts/prepare-shipping-crate-release.mjs
 
       - name: Upload add-on JAR
