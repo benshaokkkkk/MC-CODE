@@ -9,7 +9,7 @@ const WORK_DIR = path.join(ROOT, 'work');
 const DIST_DIR = path.join(ROOT, 'dist');
 const MODS_CACHE = path.join(WORK_DIR, 'mods_cache');
 
-const CLIENT_ONLY_RE = /^(iris|sodium|entityculling|ImmediatelyFast|colorwheel|Searchables|IMBlocker|Controlling|MouseTweaks|NeoForgeGGTU|reflex-neoforge|cszw_compat|atomlib)-/i;
+const CLIENT_ONLY_RE = /^(iris|sodium|entityculling|ImmediatelyFast|colorwheel|Searchables|IMBlocker|Controlling|MouseTweaks|NeoForgeGGTU|reflex-neoforge|cszw_compat)-/i;
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -376,7 +376,7 @@ async function main() {
     '【包含内容】',
     `- NeoForge ${nfVer} 服务端（已预装，libraries/ 齐全，开服无需联网下载）`,
     `- ${serverModCount} 个服务端模组（客户端 ${manifest.mods.length} 个中剔除 ${clientOnlyCount} 个纯客户端模组：Iris、钠 Sodium、实体剔除、`,
-    '  ImmediatelyFast、Colorwheel、Searchables、IMBlocker、Controlling、MouseTweaks、GGTU、Reflex、AtomLib、兼容补丁）',
+    '  ImmediatelyFast、Colorwheel、Searchables、IMBlocker、Controlling、MouseTweaks、GGTU、Reflex、兼容补丁）',
     `- 与客户端 ${version} 一致的 config/ 与 kubejs/`,
     '',
     '【环境要求】',

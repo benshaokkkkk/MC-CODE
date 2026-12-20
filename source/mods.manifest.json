@@ -124,18 +124,6 @@
       "url": "https://mediafilez.forgecdn.net/files/8894/736/YungsApi-1.21.1-NeoForge-5.1.9.jar"
     },
     {
-      "name": "AtomLib 客户端界面前置 0.1.0-beta",
-      "file": "mods/atomlib-1.21.1-neoforge-0.1.0-beta.jar",
-      "originalName": "atomlib-1.21.1-neoforge-0.1.0-beta.jar",
-      "sha1": "",
-      "sha256": "1955c061cb7ec9228af3a8aedcf6ceaac5026d7d5e6c9360bffe3e11c1402168",
-      "size": 27027425,
-      "source": "github",
-      "project": "NoWordz/AtomLib-Mod",
-      "version": "0.1.0-beta-beta3",
-      "url": "https://github.com/NoWordz/AtomLib-Mod/releases/download/v0.1.0-beta-beta3/atomlib-1.21.1-neoforge-0.1.0-beta.jar"
-    },
-    {
       "name": "苹果皮",
       "file": "mods/appleskin-neoforge-mc1.21-3.0.9.jar",
       "originalName": "appleskin-neoforge-mc1.21-3.0.9.jar",
@@ -521,14 +509,6 @@
       "url": "https://cdn.modrinth.com/data/nmDcB62a/versions/bxqTIGhS/modernfix-neoforge-5.28.0%2Bmc1.21.1.jar"
     },
     {
-      "name": "模块商店 Module-Shop 1.8.5",
-      "file": "bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar",
-      "originalName": "Module-Shop-1.8.5-for-NeoForge-1.21.1.jar",
-      "sha1": "31feb228d588285a8eb7479ef91e6c097890ebfa",
-      "size": 2515751,
-      "source": "bundled"
-    },
-    {
       "name": "配方多态 Polymorph 1.1.0+1.21.1",
       "file": "mods/polymorph-neoforge-1.1.0+1.21.1.jar",
       "originalName": "polymorph-neoforge-1.1.0+1.21.1.jar",
@@ -740,6 +720,18 @@
       "source": "bundled",
       "version": "1.0.0",
       "manifestName": "cszw_compat-1.0.0.jar"
+    },
+    {
+      "name": "出货箱 SellBoxShop 1.6.6",
+      "file": "mods/SellBoxShop-1.6.6-NeoForge-1.21.1.jar",
+      "originalName": "SellBoxShop-1.6.6-NeoForge-1.21.1.jar",
+      "sha1": "",
+      "sha256": "793553140f83ca635238534cde689dae3bb66191dc03843195a29e86ac4608d8",
+      "size": 1851691,
+      "source": "github",
+      "project": "XiChen03/SellBoxShop",
+      "version": "1.6.6",
+      "url": "https://github.com/XiChen03/SellBoxShop/releases/download/v1.6.6/SellBoxShop-1.6.6-NeoForge-1.21.1.jar"
     }
   ]
 }
