@@ -27,6 +27,6 @@ public final class ShippingCrateConfig {
     private ShippingCrateConfig() {}
 
     public static void register() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SPEC, "module_shop_shipping_crate-server.toml");
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SPEC);
     }
 }
