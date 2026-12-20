@@ -44,8 +44,8 @@ jobs:
           import os
           from pathlib import Path
           lines = Path('gradle-build.log').read_text(errors='replace').splitlines()
-          selected = [line.strip() for line in lines if any(key in line.lower() for key in ('error:', 'what went wrong:', 'could not resolve', 'cannot find symbol', 'failed to'))]
-          selected = selected[-12:] or lines[-12:]
+          selected = [line.strip() for line in lines if any(key in line.lower() for key in ('error:', 'symbol:', 'location:', 'required:', 'found:', 'reason:', 'what went wrong:', 'could not resolve', 'cannot find symbol', 'failed to'))]
+          selected = selected[-50:] or lines[-20:]
           for line in selected:
               safe = line.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
               print(f'::error title=Shipping crate build diagnostic::{safe[:900]}')
