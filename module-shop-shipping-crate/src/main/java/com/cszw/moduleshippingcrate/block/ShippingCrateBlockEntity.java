@@ -44,7 +44,6 @@ public final class ShippingCrateBlockEntity extends BlockEntity {
 
     public ShippingCrateBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.SHIPPING_CRATE_ENTITY.get(), pos, state);
-        for (int i = 0; i < SLOT_COUNT; i++) items.add(ItemStack.EMPTY);
     }
 
     public static void onPlaced(Level level, BlockPos pos, Player player) {
@@ -87,8 +86,6 @@ public final class ShippingCrateBlockEntity extends BlockEntity {
         ownerName = tag.getString("owner_name");
         lastSettlementDay = tag.contains("last_settlement_day") ? tag.getLong("last_settlement_day") : Long.MIN_VALUE;
         ContainerHelper.loadAllItems(tag, items, registries);
-        while (items.size() < SLOT_COUNT) items.add(ItemStack.EMPTY);
-        if (items.size() > SLOT_COUNT) items.subList(SLOT_COUNT, items.size()).clear();
     }
 
     /** Called by the block-entity ticker: only loaded crates are ever considered for settlement. */
