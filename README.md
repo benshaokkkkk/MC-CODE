@@ -16,9 +16,9 @@
 
 ## 下载安装
 
-在 [Releases](../../releases) 页面下载正式版或测试版整合包，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。当前测试版为 `1.4.4-yp`，包含实体出货箱搜索名称修复、收据提示和放置崩溃修复。`1.4.3-yp` 与 `1.4.4-yp` 是平辈独立测试版，存档与钱包不自动迁移。
+在 [Releases](../../releases) 页面下载正式版或测试版整合包，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。下一测试版编号为 `1.4.5-yp`；此版本升级 Module-Shop 至 1.9.1，并将每日商店改为“出售架”、每日收购改为“高价收购”，移除两页的刷新/翻牌操作并取消条目数量上限。发布包需待构建验证完成后生成。
 
-**开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；若使用 1.4.4-yp 测试版客户端，则下载同页的 `chongsheng-gaoji-zhiwang-1.4.4-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
+**开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；使用测试版客户端时，下载与该版号相同的 `chongsheng-gaoji-zhiwang-1.4.5-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
 
 首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。6 个模组（FTB Library、FTB Ultimine 连锁破坏、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
 
@@ -58,6 +58,14 @@
   - Complementary Reimagined r5.10（设置已含）
   - iterationT 3.2（作者 Tahnass，官方下载 <https://www.minegraph.cn/shaderpacks/12>；画面很好但很吃显卡，建议配合 GGTU 使用，不支持 Mac）
 - KubeJS 网页服务保持关闭（安全加固）
+
+## 1.4.5-yp 测试版｜Module-Shop 1.9.1 与出售架定制
+
+- Module-Shop 核心更新至 1.9.1；实体出货箱附属更新至 1.1.4，加载器依赖范围已调整并安排 CI 编译验证。
+- “每日商店”改名为“出售架”，商品直接展示，不再翻牌或手动刷新；购买数量移除 999 上限。
+- “每日收购”改名为“高价收购”，移除手动刷新；收购数量移除 999 上限。
+- 保留实体出货箱与随身出货箱的分离、箱主权限、Create 只进不出和收据式结算提示。
+- 完整构建及游戏内兼容仍待验证；发布附件会在 CI 构建成功后更新。
 
 ## 1.4.4-yp 测试版｜Module-Shop 实体出货箱修复版
 

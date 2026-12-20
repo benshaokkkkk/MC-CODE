@@ -1,4 +1,4 @@
-# Module-Shop 1.8.5 的整合包默认设置。
+# Module-Shop 1.9.1 的整合包默认设置。
 # 配置文件必须使用 UTF-8 无 BOM 编码。
 
 [wallet]
@@ -17,7 +17,7 @@ dailyShopCommonLimit = 0
 
 [daily_buyback]
 buybackSlots = 3
-buybackCapacity = 999
+buybackCapacity = 2147483647
 buybackAllBonus = 0
 
 # 随身出货箱保留三级：9 / 18 / 27 格。升级价格为 1→2、2→3 级所需的齿轮币。

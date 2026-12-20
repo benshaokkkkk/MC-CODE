@@ -1,4 +1,4 @@
-name: Build Module-Shop Shipping Crate Add-on
+name: Build Module-Shop 1.9.1 and Shipping Crate Add-on
 
 on:
   workflow_dispatch:
@@ -8,11 +8,10 @@ on:
       - 'arena/**'
     paths:
       - 'module-shop-shipping-crate/**'
-      - 'source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar'
       - 'source/config/module_shop-common.toml'
-      - 'patches/**'
-      - 'scripts/prepare-shipping-crate-release.mjs'
+      - 'patches/module-shop-1.9.1-pack.patch'
       - 'scripts/patch_module_shop_shipping_lang.py'
+      - 'scripts/prepare-shipping-crate-release.mjs'
       - '.github/workflows/build-shipping-crate.yml'
 
 permissions:
@@ -34,13 +33,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '9.2.1'
 
-      - name: Fetch pinned Module-Shop source and apply pack patch
+      - name: Fetch pinned Module-Shop 1.9.1 source and apply pack patch
         run: |
           git clone --no-checkout https://github.com/Ar-Zhe/Module-Shop.git module-shop-core-src
-          git -C module-shop-core-src checkout 42ea3bbd3657301edef15779714e3cc55239bb67
-          git -C module-shop-core-src apply "$GITHUB_WORKSPACE/patches/module-shop-1.8.5-shipping-crate.patch"
+          git -C module-shop-core-src checkout e409d1b7375ca259ae19ef2043b9f3397d76e6f4
+          git -C module-shop-core-src apply "$GITHUB_WORKSPACE/patches/module-shop-1.9.1-pack.patch"
 
       - name: Build patched Module-Shop core
         shell: bash
@@ -65,7 +64,7 @@ jobs:
             exit "$result"
           fi
           set -e
-          core_jar=$(find module-shop-core-src/build/libs -maxdepth 1 -type f -name 'Module-Shop-1.8.5-for-NeoForge-1.21.1.jar' | head -n 1)
+          core_jar=$(find module-shop-core-src/build/libs -maxdepth 1 -type f -name 'module_shop-1.9.1.jar' | head -n 1)
           test -n "$core_jar"
           echo "Core artifact: $core_jar"
           sha1sum "$core_jar"
@@ -78,11 +77,15 @@ jobs:
               found = any(b'module_shop_shipping_crate:shipping_crate' in archive.read(name) for name in classes)
               msg = f'Core JAR ShopManager entries={classes}; recipe-unlock literal present={found}'
               print(f'::notice title=Module-Shop core patch verification::{msg}')
+              if not classes or not found:
+                  raise SystemExit('Patched recipe unlock is missing from the built core JAR')
           PY
-          cp "$core_jar" source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar
+          mkdir -p build-artifacts
+          cp "$core_jar" source/bundled/Module-Shop-1.9.1-for-NeoForge-1.21.1.jar
           python scripts/patch_module_shop_shipping_lang.py
+          cp source/bundled/Module-Shop-1.9.1-for-NeoForge-1.21.1.jar build-artifacts/
 
-      - name: Compile shipping-crate add-on
+      - name: Compile shipping-crate add-on against Module-Shop 1.9.1
         shell: bash
         run: |
           set +e
@@ -104,34 +107,36 @@ jobs:
           PY
             exit "$result"
           fi
+          cp module-shop-shipping-crate/build/libs/module-shop-shipping-crate-1.1.4.jar build-artifacts/
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Bundle add-on and update 1.4.4-yp metadata
+      - name: Bundle add-on and update 1.4.5-yp manifest
         run: |
-          rm -f source/bundled/module-shop-shipping-crate-1.0.0.jar source/bundled/module-shop-shipping-crate-1.1.0.jar source/bundled/module-shop-shipping-crate-1.1.1.jar source/bundled/module-shop-shipping-crate-1.1.2.jar
-          cp module-shop-shipping-crate/build/libs/module-shop-shipping-crate-1.1.3.jar source/bundled/
-          node scripts/prepare-shipping-crate-release.mjs
+          rm -f source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar
+          rm -f source/bundled/module-shop-shipping-crate-1.0.0.jar source/bundled/module-shop-shipping-crate-1.1.0.jar source/bundled/module-shop-shipping-crate-1.1.1.jar source/bundled/module-shop-shipping-crate-1.1.2.jar source/bundled/module-shop-shipping-crate-1.1.3.jar
+          cp module-shop-shipping-crate/build/libs/module-shop-shipping-crate-1.1.4.jar source/bundled/
+          PACK_VERSION_ID=1.4.5-yp node scripts/prepare-shipping-crate-release.mjs
 
-      - name: Upload add-on JAR
+      - name: Upload patched Module-Shop and add-on JARs
         uses: actions/upload-artifact@v4
         with:
-          name: module-shop-shipping-crate
-          path: module-shop-shipping-crate/build/libs/module-shop-shipping-crate-*.jar
+          name: module-shop-1.9.1-pack-build
+          path: build-artifacts/*.jar
           if-no-files-found: error
 
-      - name: Commit built bundle and manifest
+      - name: Commit new bundled JARs and pack manifest
         shell: bash
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A source/bundled/ source/mods.manifest.json source/pack.json
           if git diff --cached --quiet; then
-            echo 'No generated bundle metadata changes to commit.'
+            echo 'No generated bundle or metadata changes.'
           else
-            git commit -m '打包：更新实体出货箱至 1.4.4-yp'
+            git commit -m '打包：更新 Module-Shop 至 1.4.5-yp'
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi

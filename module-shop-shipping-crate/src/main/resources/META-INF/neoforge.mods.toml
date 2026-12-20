@@ -5,7 +5,7 @@ issueTrackerURL="https://github.com/benshaokkkkk/MC-CODE/issues"
 
 [[mods]]
 modId="module_shop_shipping_crate"
-version="1.1.3"
+version="1.1.4"
 displayName="Module-Shop Shipping Crate"
 authors="benshaokkkkk"
 description='''
@@ -31,6 +31,6 @@ side="BOTH"
 [[dependencies.module_shop_shipping_crate]]
 modId="module_shop"
 type="required"
-versionRange="[1.8.5,1.8.6)"
+versionRange="[1.9.1,2.0)"
 ordering="AFTER"
 side="BOTH"

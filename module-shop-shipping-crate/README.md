@@ -6,10 +6,10 @@
 
 | 项目 | 版本 |
 |---|---|
-| 附属模组 | 1.1.3 |
+| 附属模组 | 1.1.4 |
 | Minecraft | 1.21.1 |
 | NeoForge | 21.1.268 |
-| Module-Shop | 1.8.5（模组 ID：`module_shop`）|
+| Module-Shop | 1.9.1（模组 ID：`module_shop`）|
 
 ## 功能
 
@@ -22,7 +22,7 @@
 
 ## 构建
 
-需要 Java 21 与 Gradle 8.10.2，并使用兼容的 Module-Shop 1.8.5 JAR 编译。
+需要 Java 21 与 Gradle 8.10.2，并使用兼容的 Module-Shop 1.9.1 JAR 编译。
 
 - 在 MC-CODE 主仓库中，从仓库根目录运行：
 
@@ -30,13 +30,13 @@
   gradle -p module-shop-shipping-crate clean jar
   ```
 
-- 若将本项目作为独立仓库构建，请把 Module-Shop JAR 放到 `libs/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar`，再从项目根目录运行 `gradle clean jar`。该 JAR 不包含在源码包中。
+- 若将本项目作为独立仓库构建，请把 Module-Shop JAR 放到 `libs/Module-Shop-1.9.1-for-NeoForge-1.21.1.jar`，再从项目根目录运行 `gradle clean jar`。该 JAR 不包含在源码包中。
 
-构建产物：`build/libs/module-shop-shipping-crate-1.1.3.jar`。
+构建产物：`build/libs/module-shop-shipping-crate-1.1.4.jar`。
 
 ## 验证状态
 
-附属模组和整合包已通过 GitHub Actions 构建。1.1.3 修复了实体箱放置时对固定长度物品列表调用 `add` 导致的崩溃；修复后的实际游戏放置行为仍待验证。
+1.1.4 将加载器依赖范围放宽到 Module-Shop 1.9.1 至 2.0 以下，并保留实体出货箱修复；这不代表每个 1.x 小版本都已实测兼容。当前环境没有 Java/Gradle，故尚未完成针对 1.9.1 的重新编译与游戏内兼容验证；需通过仓库 GitHub Actions 构建后再确认。实体箱放置的游戏内行为也仍待验证。
 
 ## 许可证
 

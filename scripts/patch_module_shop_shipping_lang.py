@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Apply pack-specific Chinese labels to the bundled Module-Shop jar.
 
-Module-Shop 1.8.5's upgrade confirmation hard-codes 星币 even though this pack names
+Module-Shop 1.9.1's upgrade confirmation hard-codes 星币 even though this pack names
 its wallet 齿轮币. Keep these resource-only overrides reproducible after updating the jar.
 """
 from __future__ import annotations
@@ -12,9 +12,13 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-JAR = Path(__file__).resolve().parents[1] / "source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar"
+JAR = Path(__file__).resolve().parents[1] / "source/bundled/Module-Shop-1.9.1-for-NeoForge-1.21.1.jar"
 LANG_ENTRY = "assets/module_shop/lang/zh_cn.json"
 OVERRIDES = {
+    "tab.module_shop.daily": "出售架",
+    "tab.module_shop.buyback": "高价收购",
+    "favorite.module_shop.daily_shop": "出售架",
+    "favorite.module_shop.daily_buyback": "高价收购",
     "tab.module_shop.shipping": "随身出货箱",
     "gui.module_shop.shipping.title": "随身出货箱 Lv.%s（%s 格）",
     "gui.module_shop.shipping.level": "随身出货箱等级 %s / %s · 槽位 %s 格",
