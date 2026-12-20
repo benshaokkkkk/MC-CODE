@@ -79,22 +79,30 @@ public final class ShippingCrateBlock extends BaseEntityBlock {
             };
             return new ChestMenu(menuType, id, inventory, container, rows);
         }, Component.translatable("block.module_shop_shipping_crate.shipping_crate",
-                crate.getOwnerName(), crate.shippingLevelLabel()));
+                crate.getOwnerName()));
         serverPlayer.openMenu(provider, pos);
         return true;
     }
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        // Inventory lives in Module-Shop's player account. Breaking this access block must not
-        // drop or erase that shared inventory; the owner can still use Module-Shop's own page.
-        if (!state.is(newState.getBlock())) super.onRemove(state, level, pos, newState, movedByPiston);
+        if (!state.is(newState.getBlock())) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof ShippingCrateBlockEntity crate) {
+                net.minecraft.world.Containers.dropContents(level, pos, crate.createMenuContainer());
+            }
+            super.onRemove(state, level, pos, newState, movedByPiston);
+        }
     }
 
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                    BlockEntityType<T> type) {
-        return null;
+        if (level.isClientSide) return null;
+        return (tickerLevel, pos, tickerState, blockEntity) -> {
+            if (blockEntity instanceof ShippingCrateBlockEntity crate) {
+                ShippingCrateBlockEntity.serverTick(tickerLevel, pos, tickerState, crate);
+            }
+        };
     }
 }

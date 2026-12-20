@@ -1,0 +1,142 @@
+diff --git a/src/main/java/cn/autoforged/module_shop/Config.java b/src/main/java/cn/autoforged/module_shop/Config.java
+index d551010..5707c02 100644
+--- a/src/main/java/cn/autoforged/module_shop/Config.java
++++ b/src/main/java/cn/autoforged/module_shop/Config.java
+@@ -343,10 +343,10 @@ public final class Config {
+                 .defineList("shippingLevelSlots", List.of("9", "18", "27"), () -> "9", o -> o instanceof String);
+         shippingUpgradeCosts = builder.comment("升级花费（第 1 项 = 1→2 级，第 2 项 = 2→3 级；列表比等级数少 1）")
+                 .defineList("shippingUpgradeCosts", List.of("2000", "10000"), () -> "2000", o -> o instanceof String);
+-        shippingDailyLimits = builder.comment("每个等级的每日结算金额上限（现实时间 0 点刷新；0 = 不限）")
+-                .defineList("shippingDailyLimits", List.of("1000", "2500", "6000"), () -> "1000", o -> o instanceof String);
+-        shippingSettleTick = builder.comment("每天结算的游戏刻（0 = 早上 06:00；结算窗口见下一项）")
+-                .defineInRange("shippingSettleTick", 0, 0, 23999);
++        shippingDailyLimits = builder.comment("每个等级的每日结算金额上限（0 = 不限；本整合包默认不限）")
++                .defineList("shippingDailyLimits", List.of("0", "0", "0"), () -> "0", o -> o instanceof String);
++        shippingSettleTick = builder.comment("每天结算的游戏刻（18000 = 游戏时间 00:00）")
++                .defineInRange("shippingSettleTick", 18000, 0, 23999);
+         shippingSettleWindow = builder.comment("（已不再限制结算：现在到点后第一次 tick 就结算，错过时间也会补结算；保留此项只为兼容旧配置）")
+                 .defineInRange("shippingSettleWindow", 180, 1, 12000);
+         shippingResetTime = builder.comment("每日额度按【现实时间】在几点重置（HH:mm，默认 00:00 = 现实零点）")
+diff --git a/src/main/java/cn/autoforged/module_shop/shop/ShopManager.java b/src/main/java/cn/autoforged/module_shop/shop/ShopManager.java
+index 32d5ce5..a7ebb03 100644
+--- a/src/main/java/cn/autoforged/module_shop/shop/ShopManager.java
++++ b/src/main/java/cn/autoforged/module_shop/shop/ShopManager.java
+@@ -3333,6 +3333,9 @@ public final class ShopManager {
+             int slots = Config.shippingSlotsFor(bin.level);
+             bin.resize(slots);
+             savedData.setDirty();
++            if (bin.level >= 3) {
++                unlockShippingCrateRecipe(player);
++            }
+             PriceSpec paidSpec = paidSpecOf(payRes, costSpec);
+             TransactionLog.record(player.server, player.getUUID(), TransactionLog.SHOP_REFRESH, "出货箱升级",
+                     -payRes.starPaid(), account.balance,
+@@ -3864,13 +3867,13 @@ public final class ShopManager {
+         ServerPlayer online = server.getPlayerList().getPlayer(owner);
+         if (online != null) {
+             if (physPayoutByTier.isEmpty()) {
+-                notifyPlayer(online, Component.translatable("msg.module_shop.shipping_sold",
+-                        sold, credited).withStyle(ChatFormatting.GREEN));
++                online.displayClientMessage(Component.translatable("msg.module_shop.shipping_sold",
++                        sold, credited).withStyle(ChatFormatting.GREEN), true);
+             } else {
+-                notifyPlayer(online, Component.translatableWithFallback(
++                online.displayClientMessage(Component.translatableWithFallback(
+                         "msg.module_shop.shipping_sold_dual",
+                         "出货箱结算完成：共卖出 %s 件，获得 %s",
+-                        sold, payoutText).withStyle(ChatFormatting.GREEN));
++                        sold, payoutText).withStyle(ChatFormatting.GREEN), true);
+             }
+             if (!bin.isEmpty()) {
+                 if (physUnavailable) {
+@@ -8544,6 +8547,13 @@ public final class ShopManager {
+         return account == null ? 0L : account.balance;
+     }
+ 
++    /** 解锁 3 级随身出货箱对应的实体出货箱配方。 */
++    private static void unlockShippingCrateRecipe(ServerPlayer player) {
++        ResourceLocation recipeId = ResourceLocation.parse("module_shop_shipping_crate:shipping_crate");
++        player.server.getRecipeManager().byKey(recipeId)
++                .ifPresent(recipe -> player.awardRecipes(List.of(recipe)));
++    }
++
+     public static void onLogin(ServerPlayer player) {
+         LAST_SENT_MALL_HASH.remove(player.getUUID());
+         // 签到（需求 7）：开启「自动签到」时登录即签到。
+@@ -8552,6 +8562,9 @@ public final class ShopManager {
+         grantActivityDay(player);
+         // 同 IP 多账号登录限制已按需求**移除**：同一个 IP 可以正常登录多个账号，不再踢人。
+         PlayerAccount account = account(player);
++        if (account.shipping.level >= 3) {
++            unlockShippingCrateRecipe(player);
++        }
+         // 「右键重命名模块」已删除：把旧存档里改过的模块名一次性清掉，回到语言文件里的默认名。
+         clearLegacyModuleNames(data(player.server));
+         loadBrandDefaultIfBlank(data(player.server).sidebarLayout);
+@@ -8571,14 +8584,14 @@ public final class ShopManager {
+             if (!account.shipping.lastPhysPayout.isEmpty()
+                     && account.shipping.lastPayoutSummary != null
+                     && !account.shipping.lastPayoutSummary.isBlank()) {
+-                notifyPlayer(player, Component.translatableWithFallback("msg.module_shop.shipping_sold_offline_spec",
++                player.displayClientMessage(Component.translatableWithFallback("msg.module_shop.shipping_sold_offline_spec",
+                         "离线期间出货箱已结算 %s 件物品，获得 %s",
+                         account.shipping.lastCount, account.shipping.lastPayoutSummary)
+-                        .withStyle(ChatFormatting.GREEN));
++                        .withStyle(ChatFormatting.GREEN), true);
+             } else {
+-                notifyPlayer(player, Component.translatable("msg.module_shop.shipping_sold_offline",
++                player.displayClientMessage(Component.translatable("msg.module_shop.shipping_sold_offline",
+                         account.shipping.lastCount, account.shipping.lastPayout)
+-                        .withStyle(ChatFormatting.GREEN));
++                        .withStyle(ChatFormatting.GREEN), true);
+             }
+         }
+     }
+diff --git a/src/main/resources/assets/module_shop/lang/zh_cn.json b/src/main/resources/assets/module_shop/lang/zh_cn.json
+index 576bc7c..280b4e3 100644
+--- a/src/main/resources/assets/module_shop/lang/zh_cn.json
++++ b/src/main/resources/assets/module_shop/lang/zh_cn.json
+@@ -85,13 +85,13 @@
+   "tab.module_shop.daily": "每日商店",
+   "tab.module_shop.buyback": "每日收购",
+   "tab.module_shop.mall": "购物城",
+-  "tab.module_shop.shipping": "出货箱",
+-  "gui.module_shop.shipping.title": "出货箱 Lv.%s（%s 格）",
++  "tab.module_shop.shipping": "随身出货箱",
++  "gui.module_shop.shipping.title": "随身出货箱 Lv.%s（%s 格）",
+   "gui.module_shop.shipping.bag": "背包",
+   "gui.module_shop.shipping.next_payout": "本次结算：%s · 箱内 %s 件",
+   "gui.module_shop.shipping.today_line": "今日已结算 %s / 上限 %s",
+   "gui.module_shop.shipping.today_line_unlimited": "今日已结算 %s",
+-  "gui.module_shop.shipping.level": "等级 %s / %s · 槽位 %s 格",
++  "gui.module_shop.shipping.level": "随身出货箱等级 %s / %s · 槽位 %s 格",
+   "gui.module_shop.shipping.items": "箱内物品：%s 件",
+   "gui.module_shop.shipping.pending": "本次结算可得：%s",
+   "gui.module_shop.shipping.today": "今日已结算 %s / 上限 %s",
+@@ -102,7 +102,7 @@
+   "gui.module_shop.shipping.rules": "兑换规则：%s 条",
+   "gui.module_shop.shipping.rules_ok": "兑换规则格式正常",
+   "gui.module_shop.shipping.rule_errors": "兑换规则有 %s 处格式错误！",
+-  "gui.module_shop.shipping.open": "打开出货箱",
++  "gui.module_shop.shipping.open": "打开随身出货箱",
+   "gui.module_shop.batch.title": "批量添加条目 · %s",
+   "gui.module_shop.batch.subtitle": "上方最多放 27 种物品，点确认后统一设置",
+   "gui.module_shop.batch.count": "已放入 %s / %s 种",
+@@ -138,7 +138,7 @@
+   "msg.module_shop.shipping_sold_offline": "你不在线时出货箱完成了一次结算：卖出 %s 件，收入 %s 星币",
+   "msg.module_shop.shipping_capped": "今日结算额度已用完，剩下的物品留在箱子里，明天继续结算",
+   "msg.module_shop.shipping_bank_full": "余额已达上限，装不下更多星币：剩下的物品留在箱子里，等余额有空间了再结算（不会丢）",
+-  "msg.module_shop.shipping_upgraded": "出货箱升级到 Lv.%s（%s 格），花费 %s 星币",
++  "msg.module_shop.shipping_upgraded": "随身出货箱升级到 Lv.%s（%s 格），花费 %s 齿轮币",
+   "msg.module_shop.shipping_max_level": "出货箱已经是最高等级（Lv.%s）",
+   "msg.module_shop.shipping_no_upgrade": "没有可用的升级配置（检查配置里的 shippingUpgradeCosts）",
+   "msg.module_shop.shipping_reject": "这个物品不在「兑换规则」里，无法放进出货箱",
+@@ -1666,7 +1666,7 @@
+   "msg.module_shop.buyback_all_bonus_spec": "今日收购清单全部完成！额外奖励 %s",
+   "msg.module_shop.bought_spec": "花费 %s 购买 %s",
+   "msg.module_shop.bought_count_spec": "花费 %s 购买 %s×%s",
+-  "msg.module_shop.shipping_upgraded_spec": "出货箱已升级至 Lv.%s（%s 格），花费 %s",
++  "msg.module_shop.shipping_upgraded_spec": "随身出货箱已升级至 Lv.%s（%s 格），花费 %s",
+   "msg.module_shop.channel_not_supported": "该项不支持当前选择的结算账本",
+   "msg.module_shop.sold_count_spec": "已卖出 %s×%s，获得 %s",
+   "msg.module_shop.stall_listed_spec": "已上架 %s，单价 %s，库存 %s",

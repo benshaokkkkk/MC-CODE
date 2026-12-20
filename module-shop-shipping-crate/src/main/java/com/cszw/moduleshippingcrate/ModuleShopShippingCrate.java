@@ -1,6 +1,7 @@
 package com.cszw.moduleshippingcrate;
 
 import com.cszw.moduleshippingcrate.registry.ModContent;
+import com.cszw.moduleshippingcrate.config.ShippingCrateConfig;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -15,6 +16,7 @@ public final class ModuleShopShippingCrate {
     public static final String MOD_ID = "module_shop_shipping_crate";
 
     public ModuleShopShippingCrate(IEventBus modBus) {
+        ShippingCrateConfig.register();
         ModContent.BLOCKS.register(modBus);
         ModContent.ITEMS.register(modBus);
         ModContent.BLOCK_ENTITIES.register(modBus);

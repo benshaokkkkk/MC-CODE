@@ -1,5 +1,6 @@
 {
-  "block.module_shop_shipping_crate.shipping_crate": "Module-Shop 出货箱（%s · %s）",
-  "item.module_shop_shipping_crate.shipping_crate": "Module-Shop 出货箱",
-  "message.module_shop_shipping_crate.not_owner": "这是 %s 的出货箱，只有箱主可以打开。"
+  "block.module_shop_shipping_crate.shipping_crate": "%s",
+  "item.module_shop_shipping_crate.shipping_crate": "实体出货箱",
+  "message.module_shop_shipping_crate.not_owner": "这是 %s 的实体出货箱，只有箱主可以打开。",
+  "message.module_shop_shipping_crate.sold": "实体出货箱售出 %s 件，收入 +%s %s"
 }

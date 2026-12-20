@@ -3,13 +3,14 @@
   "category": "misc",
   "pattern": [
     "III",
-    "IBI",
-    "IRI"
+    "CBC",
+    "IDI"
   ],
   "key": {
-    "I": { "item": "minecraft:iron_ingot" },
+    "I": { "item": "minecraft:iron_block" },
+    "C": { "item": "minecraft:chest" },
     "B": { "item": "minecraft:barrel" },
-    "R": { "item": "minecraft:redstone" }
+    "D": { "item": "minecraft:diamond_block" }
   },
   "result": {
     "id": "module_shop_shipping_crate:shipping_crate",

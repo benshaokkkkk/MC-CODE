@@ -1,16 +1,21 @@
-# Module-Shop Shipping Crate
+# 实体出货箱（Module-Shop Shipping Crate）
 
-A small NeoForge 1.21.1 add-on for the bundled Module-Shop 1.8.5. It adds a barrel-looking physical access block for the same per-player shipping inventory already used by Module-Shop.
+NeoForge 1.21.1 add-on for Module-Shop 1.8.5. It adds the player-placeable **实体出货箱**. Its inventory is stored on the block entity and is independent of the player's portable Module-Shop shipping bin.
 
-## Intended behavior
+## Placed crate behavior
 
-- The player who places the block becomes its owner. Only that owner can open or break it.
-- Its slots are the owner's real Module-Shop `ShippingBin` slots, not a second inventory or wallet. The Module-Shop shipping page and this block show the same items.
-- Slot count follows the owner's Module-Shop shipping level and `shippingLevelSlots` configuration. Existing Module-Shop prices, item rules, per-item quotas, daily payout cap, upgrade pricing, and settlement schedule remain authoritative.
-- The owner can put in and take out any items through the block UI. Items accepted by Module-Shop's shipping rules sell at the normal settlement; other items remain in the shared inventory until removed.
-- A NeoForge `IItemHandler` capability is exposed for automation such as Create funnels. It supports insertion only, to avoid machines extracting the owner's goods. Automation pauses while the owner has Module-Shop's own shipping-bin menu open, preventing the core mod's open-menu snapshot from overwriting concurrent machine changes.
-- Breaking the access block does not drop or erase the shared inventory. The owner can still access it through Module-Shop's own shipping page.
-- The block currently reuses the vanilla barrel model and texture as a placeholder.
+- Fixed 27 slots; no level or capacity upgrades. The player who places it becomes owner; only that player may open or break it.
+- Any item can be inserted through the UI. Items with a valid Module-Shop shipping rule use that price; items without a matching price sell for 2 gear coins each. Module-Shop anti-arbitrage currency items remain blocked. Sales settle at game midnight.
+- Create automation can insert items but cannot extract them.
+- The server config `config/module_shop_shipping_crate-server.toml` controls per-player placed-crate settlement quota. `quotaPerRefresh = 0` means unlimited (default); `quotaRefresh` supports `game_day`, `game_week`, or `never`. Each quota unit allows one loaded crate to settle once. Only crates in loaded chunks are processed.
+- A successful settlement credits the player's Module-Shop wallet and displays the sold item count and earned amount in the action bar, not chat.
+- Breaking the block drops its stored contents. The block uses the vanilla barrel model/texture as a placeholder.
+
+## Current scope and caveats
+
+The Module-Shop core's portable-bin menu, level-up price display, and level-three recipe unlock are separate core-mod changes and are not implemented by this add-on alone. This repository version is not ready to publish until those core changes are integrated and the full pack is built and tested. The crafting JSON currently defines the requested iron-block / chest / barrel / diamond-block shape, but it does not itself enforce a level-three unlock.
+
+Physical-currency-only shipping rules are left unsold by this add-on; star-compatible rules are credited through Module-Shop's economy API. The add-on has not yet been compiled or tested in-game in this environment.
 
 ## Build
 
@@ -20,4 +25,4 @@ Requires Java 21 and Gradle 8.10.2. From the repository root:
 gradle -p module-shop-shipping-crate clean jar
 ```
 
-The project compiles against `source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar` and is intentionally coupled to that Module-Shop data model. A Java 21 / Gradle 8.10.2 CI build succeeded on 2026-12-20. It has not yet been tested in-game, bundled into a modpack release, or verified for Create behavior; do not treat it as a released or game-tested mod.
+Compile-only dependency: `source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar`.

@@ -19,3 +19,13 @@ dailyShopCommonLimit = 0
 buybackSlots = 3
 buybackCapacity = 999
 buybackAllBonus = 0
+
+# 随身出货箱保留三级：9 / 18 / 27 格。升级价格为 1→2、2→3 级所需的齿轮币。
+# 已放置出货箱由附属模组单独管理，固定 27 格，不读取此处等级或槽位设置。
+[shipping_bin]
+shippingEnabled = true
+shippingLevelSlots = ["9", "18", "27"]
+shippingUpgradeCosts = ["2000", "10000"]
+shippingDailyLimits = ["0", "0", "0"]
+shippingSettleTick = 18000
+shippingResetTime = "00:00"

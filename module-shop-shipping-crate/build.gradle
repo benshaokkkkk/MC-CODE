@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'com.cszw'
-version = '1.0.0'
+version = '1.1.0'
 base.archivesName = 'module-shop-shipping-crate'
 
 java {
@@ -32,8 +32,8 @@ neoForge {
 }
 
 dependencies {
-    // Compile against the exact Module-Shop build bundled with this pack. The add-on
-    // intentionally shares its per-player ShippingBin data rather than creating a wallet.
+    // Compile against the exact Module-Shop API bundled with this pack. The placed crate
+    // stores its own inventory and credits successful sales through EconomyApi.
     compileOnly files('../source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar')
 }
 

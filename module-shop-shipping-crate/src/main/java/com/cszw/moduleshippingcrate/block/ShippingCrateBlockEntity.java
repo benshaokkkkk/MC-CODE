@@ -1,41 +1,50 @@
 package com.cszw.moduleshippingcrate.block;
 
-import cn.autoforged.module_shop.Config;
-import cn.autoforged.module_shop.data.PlayerAccount;
-import cn.autoforged.module_shop.data.ShippingBin;
-import cn.autoforged.module_shop.data.ShopSavedData;
-import cn.autoforged.module_shop.menu.ShippingBinMenu;
+import cn.autoforged.module_shop.api.ApiResult;
+import cn.autoforged.module_shop.api.ModuleShopApi;
+import cn.autoforged.module_shop.data.PriceSpec;
+import cn.autoforged.module_shop.shop.ShippingRules;
+import cn.autoforged.module_shop.shop.currency.CurrencySettlement;
+import com.cszw.moduleshippingcrate.config.CrateSavedData;
+import com.cszw.moduleshippingcrate.config.ShippingCrateConfig;
+import com.cszw.moduleshippingcrate.registry.ModContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.UUID;
 
-/** A physical access point to the owner's real Module-Shop ShippingBin. */
+/** A physical shipping inventory, deliberately independent from the portable Module-Shop bin. */
 public final class ShippingCrateBlockEntity extends BlockEntity {
+    public static final int SLOT_COUNT = 27;
+    private static final long UNPRICED_ITEM_PRICE = 2L;
+    private static final long TICKS_PER_DAY = 24_000L;
+
     @Nullable private UUID owner;
     private String ownerName = "";
+    private long lastSettlementDay = Long.MIN_VALUE;
+    private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
     private final IItemHandler automationHandler = new ShippingInputHandler(this);
 
     public ShippingCrateBlockEntity(BlockPos pos, BlockState state) {
-        super(com.cszw.moduleshippingcrate.registry.ModContent.SHIPPING_CRATE_ENTITY.get(), pos, state);
+        super(ModContent.SHIPPING_CRATE_ENTITY.get(), pos, state);
+        for (int i = 0; i < SLOT_COUNT; i++) items.add(ItemStack.EMPTY);
     }
 
     public static void onPlaced(Level level, BlockPos pos, Player player) {
-        if (level.getBlockEntity(pos) instanceof ShippingCrateBlockEntity crate) {
-            crate.claim(player);
-        }
+        if (level.getBlockEntity(pos) instanceof ShippingCrateBlockEntity crate) crate.claim(player);
     }
 
     public void claim(Player player) {
@@ -46,56 +55,16 @@ public final class ShippingCrateBlockEntity extends BlockEntity {
     }
 
     @Nullable public UUID getOwner() { return owner; }
+    public String getOwnerName() { return ownerName == null || ownerName.isBlank() ? "unknown" : ownerName; }
+    public boolean canUse(Player player) { return owner != null && owner.equals(player.getUUID()); }
+    public int shippingSlots() { return SLOT_COUNT; }
+    public String shippingLevelLabel() { return "27格"; }
+    public IItemHandler getAutomationHandler() { return owner == null ? null : automationHandler; }
+    public Container createMenuContainer() { return new CrateContainer(this); }
 
-    public String getOwnerName() {
-        return ownerName == null || ownerName.isBlank() ? "unknown" : ownerName;
-    }
-
-    public boolean canUse(Player player) {
-        return owner != null && owner.equals(player.getUUID());
-    }
-
-    @Nullable
-    private PlayerAccount account() {
-        if (level == null || level.isClientSide || owner == null || level.getServer() == null) return null;
-        return ShopSavedData.get(level.getServer()).account(owner);
-    }
-
-    @Nullable
-    private ShippingBin shippingBin() {
-        PlayerAccount account = account();
-        if (account == null) return null;
-        ShippingBin bin = account.shipping;
-        bin.resize(Config.shippingSlotsFor(bin.level));
-        return bin;
-    }
-
-    /** The slot count is always derived from the owner's Module-Shop upgrade/config. */
-    public int shippingSlots() {
-        ShippingBin bin = shippingBin();
-        return bin == null ? 0 : Config.shippingSlotsFor(bin.level);
-    }
-
-    public String shippingLevelLabel() {
-        ShippingBin bin = shippingBin();
-        return bin == null ? "Lv.1" : "Lv." + bin.level;
-    }
-
-    public IItemHandler getAutomationHandler() {
-        return owner == null ? null : automationHandler;
-    }
-
-    private boolean coreShippingMenuOpen() {
-        if (level == null || level.getServer() == null || owner == null) return false;
-        ServerPlayer player = level.getServer().getPlayerList().getPlayer(owner);
-        return player != null && player.containerMenu instanceof ShippingBinMenu;
-    }
-
-    private void markShopDataDirty() {
-        if (level != null && level.getServer() != null) {
-            ShopSavedData.get(level.getServer()).setDirty();
-        }
+    private void changed() {
         setChanged();
+        if (level instanceof ServerLevel serverLevel) serverLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
 
     @Override
@@ -103,6 +72,8 @@ public final class ShippingCrateBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         if (owner != null) tag.putUUID("owner", owner);
         tag.putString("owner_name", ownerName == null ? "" : ownerName);
+        tag.putLong("last_settlement_day", lastSettlementDay);
+        ContainerHelper.saveAllItems(tag, items, registries);
     }
 
     @Override
@@ -110,127 +81,150 @@ public final class ShippingCrateBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
         ownerName = tag.getString("owner_name");
+        lastSettlementDay = tag.contains("last_settlement_day") ? tag.getLong("last_settlement_day") : Long.MIN_VALUE;
+        ContainerHelper.loadAllItems(tag, items, registries);
+        while (items.size() < SLOT_COUNT) items.add(ItemStack.EMPTY);
+        if (items.size() > SLOT_COUNT) items.subList(SLOT_COUNT, items.size()).clear();
     }
 
-    /** A menu container that edits the same serialized slots used by Module-Shop settlement. */
-    public Container createMenuContainer() {
-        return new SharedShippingContainer(this, shippingSlots());
+    /** Called by the block-entity ticker: only loaded crates are ever considered for settlement. */
+    public static void serverTick(Level level, BlockPos pos, BlockState state, ShippingCrateBlockEntity crate) {
+        if (!(level instanceof ServerLevel serverLevel) || level.isClientSide || ownerIsMissing(crate)) return;
+        if (serverLevel != serverLevel.getServer().overworld()) return;
+        long dayTime = serverLevel.getDayTime();
+        // Vanilla dayTime 18,000 is 00:00 (midnight); tick 0 is 06:00.
+        if (Math.floorMod(dayTime, TICKS_PER_DAY) != 18_000L) return;
+        long gameDay = Math.floorDiv(dayTime + 6_000L, TICKS_PER_DAY);
+        if (crate.lastSettlementDay == gameDay) return;
+        crate.lastSettlementDay = gameDay;
+        crate.setChanged();
+        CrateSavedData quota = CrateSavedData.get(serverLevel.getServer());
+        if (!quota.canUse(crate.owner, gameDay, ShippingCrateConfig.QUOTA_REFRESH.get(), ShippingCrateConfig.QUOTA_PER_REFRESH.get())) return;
+        crate.settle(serverLevel, quota, gameDay);
     }
 
-    private static final class SharedShippingContainer implements Container {
-        private final ShippingCrateBlockEntity crate;
-        private final int slotCount;
+    private static boolean ownerIsMissing(ShippingCrateBlockEntity crate) { return crate.owner == null; }
 
-        private SharedShippingContainer(ShippingCrateBlockEntity crate, int slotCount) {
-            this.crate = crate;
-            this.slotCount = slotCount;
-        }
-
-        private List<ItemStack> slots() {
-            ShippingBin bin = crate.shippingBin();
-            return bin == null ? List.of() : bin.slots;
-        }
-
-        @Override public int getContainerSize() { return slotCount; }
-
-        @Override public boolean isEmpty() {
-            List<ItemStack> slots = slots();
-            for (int i = 0; i < Math.min(slotCount, slots.size()); i++) {
-                if (!slots.get(i).isEmpty()) return false;
+    private void settle(ServerLevel level, CrateSavedData quota, long gameDay) {
+        if (isEmpty()) return;
+        long total = 0L;
+        int soldCount = 0;
+        int[] soldBySlot = new int[SLOT_COUNT];
+        java.util.Map<Integer, Integer> ruleTaken = new java.util.HashMap<>();
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            ItemStack stack = items.get(i);
+            if (stack.isEmpty()) continue;
+            ShippingRules.Rule rule = ShippingRules.match(stack);
+            if (rule == null) {
+                // Unpriced items use the pack's fixed fallback value, except currency items
+                // protected by Module-Shop's anti-arbitrage setting.
+                if (CurrencySettlement.isBlockingBuybackAndShipping(stack, level.registryAccess())) continue;
+                int count = stack.getCount();
+                long stackTotal = UNPRICED_ITEM_PRICE * count;
+                total = Long.MAX_VALUE - total < stackTotal ? Long.MAX_VALUE : total + stackTotal;
+                soldBySlot[i] = count;
+                soldCount += count;
+                continue;
             }
-            return true;
+            PriceSpec price = rule.resolvePriceSpec();
+            if (!price.isValid() || (price.mode != PriceSpec.CurrencyMode.STAR_ONLY
+                    && price.mode != PriceSpec.CurrencyMode.EITHER)) continue;
+            int count = stack.getCount();
+            if (rule.dailyMax() > 0) {
+                int remainingForRule = Math.max(0, rule.dailyMax() - ruleTaken.getOrDefault(rule.line(), 0));
+                count = Math.min(count, remainingForRule);
+            }
+            if (count <= 0) continue;
+            ruleTaken.merge(rule.line(), count, Integer::sum);
+            long unitPrice = price.starPrice;
+            long stackTotal = unitPrice > 0 && count > Long.MAX_VALUE / unitPrice ? Long.MAX_VALUE : unitPrice * count;
+            total = Long.MAX_VALUE - total < stackTotal ? Long.MAX_VALUE : total + stackTotal;
+            soldBySlot[i] = count;
+            soldCount += count;
         }
+        if (total <= 0 || soldCount <= 0) return;
 
-        @Override public ItemStack getItem(int slot) {
-            List<ItemStack> slots = slots();
-            return slot >= 0 && slot < slotCount && slot < slots.size()
-                    ? slots.get(slot) : ItemStack.EMPTY;
+        ApiResult<Long> payout = ModuleShopApi.economy().add(owner, total, "实体出货箱结算");
+        if (payout == null || !payout.isOk()) return;
+        for (int i = 0; i < SLOT_COUNT; i++) {
+            int count = soldBySlot[i];
+            if (count <= 0) continue;
+            ItemStack stack = items.get(i);
+            items.set(i, stack.getCount() > count ? stack.copyWithCount(stack.getCount() - count) : ItemStack.EMPTY);
         }
+        if (ShippingCrateConfig.QUOTA_PER_REFRESH.get() > 0) {
+            quota.consume(owner, gameDay, ShippingCrateConfig.QUOTA_REFRESH.get());
+        }
+        changed();
+        ServerPlayer online = level.getServer().getPlayerList().getPlayer(owner);
+        if (online != null) {
+            long actual = payout.value() == null ? total : payout.value();
+            online.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "message.module_shop_shipping_crate.sold", soldCount, actual,
+                    ModuleShopApi.economy().currencyName()), true);
+        }
+    }
 
+    private boolean isEmpty() {
+        for (ItemStack stack : items) if (!stack.isEmpty()) return false;
+        return true;
+    }
+
+    private static final class CrateContainer implements Container {
+        private final ShippingCrateBlockEntity crate;
+        private CrateContainer(ShippingCrateBlockEntity crate) { this.crate = crate; }
+        @Override public int getContainerSize() { return SLOT_COUNT; }
+        @Override public boolean isEmpty() { return crate.isEmpty(); }
+        @Override public ItemStack getItem(int slot) { return slot >= 0 && slot < SLOT_COUNT ? crate.items.get(slot) : ItemStack.EMPTY; }
         @Override public ItemStack removeItem(int slot, int amount) {
-            List<ItemStack> slots = slots();
-            if (slot < 0 || slot >= slotCount || slot >= slots.size()) return ItemStack.EMPTY;
-            ItemStack removed = ContainerHelper.removeItem(slots, slot, amount);
-            if (!removed.isEmpty()) crate.markShopDataDirty();
-            return removed;
+            if (slot < 0 || slot >= SLOT_COUNT) return ItemStack.EMPTY;
+            ItemStack result = ContainerHelper.removeItem(crate.items, slot, amount);
+            if (!result.isEmpty()) crate.changed();
+            return result;
         }
-
         @Override public ItemStack removeItemNoUpdate(int slot) {
-            List<ItemStack> slots = slots();
-            if (slot < 0 || slot >= slotCount || slot >= slots.size()) return ItemStack.EMPTY;
-            ItemStack stack = slots.get(slot);
-            if (stack.isEmpty()) return ItemStack.EMPTY;
-            slots.set(slot, ItemStack.EMPTY);
-            crate.markShopDataDirty();
-            return stack;
+            if (slot < 0 || slot >= SLOT_COUNT) return ItemStack.EMPTY;
+            ItemStack result = crate.items.get(slot);
+            crate.items.set(slot, ItemStack.EMPTY);
+            if (!result.isEmpty()) crate.changed();
+            return result;
         }
-
         @Override public void setItem(int slot, ItemStack stack) {
-            List<ItemStack> slots = slots();
-            if (slot < 0 || slot >= slotCount || slot >= slots.size()) return;
-            ItemStack placed = stack.copy();
-            if (placed.getCount() > getMaxStackSize()) placed.setCount(getMaxStackSize());
-            slots.set(slot, placed);
-            crate.markShopDataDirty();
+            if (slot < 0 || slot >= SLOT_COUNT) return;
+            ItemStack copy = stack.copy();
+            if (copy.getCount() > getMaxStackSize()) copy.setCount(getMaxStackSize());
+            crate.items.set(slot, copy);
+            crate.changed();
         }
-
-        @Override public void setChanged() { crate.markShopDataDirty(); }
-        @Override public boolean stillValid(Player player) {
-            return crate.canUse(player) && Container.stillValidBlockEntity(crate, player);
-        }
+        @Override public void setChanged() { crate.changed(); }
+        @Override public boolean stillValid(Player player) { return crate.canUse(player) && Container.stillValidBlockEntity(crate, player); }
         @Override public int getMaxStackSize() { return 64; }
         @Override public void clearContent() {
-            List<ItemStack> slots = slots();
-            boolean changed = false;
-            for (int i = 0; i < Math.min(slotCount, slots.size()); i++) {
-                if (!slots.get(i).isEmpty()) {
-                    slots.set(i, ItemStack.EMPTY);
-                    changed = true;
-                }
-            }
-            if (changed) crate.markShopDataDirty();
+            for (int i = 0; i < SLOT_COUNT; i++) crate.items.set(i, ItemStack.EMPTY);
+            crate.changed();
         }
     }
 
-    /** Create-facing input-only capability; any item can be inserted, only Module-Shop rules sell it. */
     private static final class ShippingInputHandler implements IItemHandler {
         private final ShippingCrateBlockEntity crate;
         private ShippingInputHandler(ShippingCrateBlockEntity crate) { this.crate = crate; }
-
-        private List<ItemStack> slots() {
-            ShippingBin bin = crate.shippingBin();
-            return bin == null ? List.of() : bin.slots;
-        }
-
-        @Override public int getSlots() { return crate.shippingSlots(); }
-
-        @Override public ItemStack getStackInSlot(int slot) {
-            List<ItemStack> slots = slots();
-            return slot >= 0 && slot < getSlots() && slot < slots.size()
-                    ? slots.get(slot).copy() : ItemStack.EMPTY;
-        }
-
+        @Override public int getSlots() { return SLOT_COUNT; }
+        @Override public ItemStack getStackInSlot(int slot) { return slot >= 0 && slot < SLOT_COUNT ? crate.items.get(slot).copy() : ItemStack.EMPTY; }
         @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            if (stack.isEmpty() || crate.coreShippingMenuOpen()) return stack;
-            List<ItemStack> slots = slots();
-            if (slot < 0 || slot >= getSlots() || slot >= slots.size()) return stack;
-            ItemStack inSlot = slots.get(slot);
-            if (!inSlot.isEmpty() && !ItemStack.isSameItemSameComponents(inSlot, stack)) return stack;
-            int max = Math.min(getSlotLimit(slot), stack.getMaxStackSize());
-            int room = inSlot.isEmpty() ? max : max - inSlot.getCount();
-            if (room <= 0) return stack;
-            int moved = Math.min(room, stack.getCount());
+            if (stack.isEmpty() || slot < 0 || slot >= SLOT_COUNT) return stack;
+            ItemStack existing = crate.items.get(slot);
+            if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, stack)) return stack;
+            int max = Math.min(stack.getMaxStackSize(), getSlotLimit(slot));
+            int room = existing.isEmpty() ? max : max - existing.getCount();
+            int moved = Math.min(Math.max(0, room), stack.getCount());
+            if (moved <= 0) return stack;
             if (!simulate) {
-                if (inSlot.isEmpty()) {
-                    slots.set(slot, stack.copyWithCount(moved));
-                } else {
-                    inSlot.grow(moved);
-                }
-                crate.markShopDataDirty();
+                if (existing.isEmpty()) crate.items.set(slot, stack.copyWithCount(moved));
+                else existing.grow(moved);
+                crate.changed();
             }
-            return stack.getCount() == moved ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - moved);
+            return moved == stack.getCount() ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - moved);
         }
-
         @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
         @Override public int getSlotLimit(int slot) { return 64; }
         @Override public boolean isItemValid(int slot, ItemStack stack) { return true; }
