@@ -8,18 +8,19 @@
 PCL/                 PCL 启动器实例元数据
 config/              模组配置（运行时生成，可改）
 kubejs/              KubeJS 脚本与资源
-  server_scripts/sellbox_balance_migration.js  旧自制齿轮币余额的一次性迁移
-config/SellBox/                       SellBoxShop 全局价格与配置
+  server_scripts/module_shop_balance_migration.js  旧齿轮币余额的一次性迁移
+config/module_shop-common.toml       Module-Shop 货币名与默认设置
+config/moduleshop/shop_config.json  Module-Shop 商品模板
 bundled/                             整合包自带的模组 jar
 shaderpacks/         光影设置存根（光影 zip 本体不随包分发）
 options.txt          游戏内设置
-mods.manifest.json   模组清单（65 个，含校验值 / 下载地址）
+mods.manifest.json   模组清单（66 个，含校验值 / 下载地址）
 pack.json            整合包元数据（版本、加载器、材质包清单）
 ```
 
-## 功能说明：SellBoxShop（1.4.4-yp）
+## 功能说明：Module-Shop（1.4.3-yp）
 
-SellBoxShop 1.6.6 提供可放置的实体出货箱，支持自动化设备向标准物品存取接口投料；有正数定价的物品会按周期自动出售。全局价格模板位于 `config/SellBox/sellbox_prices.txt`，可在游戏里手持物品使用 `/sellbox handset <价格>` 定价。箱子首次放置后要由箱主右键认领。`kubejs/server_scripts/sellbox_balance_migration.js` 只迁移尚未进入 Module-Shop 的旧版自制商店余额；从 1.4.3-yp 升级的 Module-Shop 钱包不会自动转换。
+Module-Shop 1.8.5 提供齿轮币虚拟钱包、每日商店、每日收购及更完整的玩家经济功能。整合包默认商品池位于 `config/moduleshop/shop_config.json`，货币名设置在 `config/module_shop-common.toml`。`kubejs/server_scripts/module_shop_balance_migration.js` 仅负责把旧自制商店余额一次性迁移到新钱包。玩家使用 `/shop`，管理员使用 `/shop admin`。
 
 ## mods.manifest.json
 
@@ -35,7 +36,7 @@ SellBoxShop 1.6.6 提供可放置的实体出货箱，支持自动化设备向�
 ## 重新打包成 mrpack
 
 1. 按 `mods.manifest.json` 生成 `modrinth.index.json`（文件名统一用 `originalName`，不带中文前缀）
-2. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`licenses/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`；本版自带兼容补丁；SellBoxShop 通过官方 GitHub Release 下载）
+2. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`licenses/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`；本版自带 Module-Shop 与兼容补丁）
 3. 把 `modrinth.index.json` 和 `overrides/` 一起 zip 成 `.mrpack`（zip 内路径用 `/`，`modrinth.index.json` 必须在根目录）
 
 ## 未包含
