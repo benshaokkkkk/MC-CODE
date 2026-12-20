@@ -1,6 +1,6 @@
 package com.cszw.moduleshippingcrate.config;
 
-import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.fml.config.ModConfig;
 
@@ -26,7 +26,7 @@ public final class ShippingCrateConfig {
 
     private ShippingCrateConfig() {}
 
-    public static void register() {
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SPEC);
+    public static void register(ModContainer modContainer) {
+        modContainer.registerConfig(ModConfig.Type.SERVER, SPEC);
     }
 }
