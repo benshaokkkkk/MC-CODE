@@ -732,6 +732,16 @@
       "manifestName": "reflex-neoforge-1.1.6+1.21.1.jar"
     },
     {
+      "name": "Module-Shop 出货箱方块附属 1.0.0",
+      "file": "bundled/module-shop-shipping-crate-1.0.0.jar",
+      "originalName": "module-shop-shipping-crate-1.0.0.jar",
+      "sha1": "101d6921e3dc25c38854585014a0bc849408676e",
+      "size": 19273,
+      "source": "bundled",
+      "version": "1.0.0",
+      "manifestName": "module-shop-shipping-crate-1.0.0.jar"
+    },
+    {
       "name": "兼容补丁（整合包自带）",
       "file": "bundled/cszw_compat-1.0.0.jar",
       "originalName": "cszw_compat-1.0.0.jar",
