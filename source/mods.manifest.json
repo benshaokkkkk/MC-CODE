@@ -524,8 +524,8 @@
       "name": "模块商店 Module-Shop 1.8.5",
       "file": "bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar",
       "originalName": "Module-Shop-1.8.5-for-NeoForge-1.21.1.jar",
-      "sha1": "83d8d778b31abbc29d788c63ced4f0d98a05d3a1",
-      "size": 2515718,
+      "sha1": "0e231389125b47fdc2942cbcbfb1f40b162cdc12",
+      "size": 2518036,
       "source": "bundled"
     },
     {
@@ -735,7 +735,7 @@
       "name": "Module-Shop 实体出货箱附属 1.1.0",
       "file": "bundled/module-shop-shipping-crate-1.1.0.jar",
       "originalName": "module-shop-shipping-crate-1.1.0.jar",
-      "sha1": "7c6d49d80d449ebf63e4dd5618391cffaa2bfc6b",
+      "sha1": "76f910a180950cf2bae7c7f4824991040eb0e249",
       "size": 27123,
       "source": "bundled",
       "version": "1.1.0",
