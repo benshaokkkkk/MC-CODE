@@ -66,6 +66,13 @@ jobs:
           fi
           core_jar=$(find module-shop-core-src/build/libs -maxdepth 1 -type f -name 'module_shop-1.8.5.jar' | head -n 1)
           test -n "$core_jar"
+          echo "Core artifact: $core_jar"
+          sha1sum "$core_jar"
+          grep -q 'unlockShippingCrateRecipe' module-shop-core-src/src/main/java/cn/autoforged/module_shop/shop/ShopManager.java
+          if ! unzip -p "$core_jar" cn/autoforged/module_shop/shop/ShopManager.class | grep -aFq 'module_shop_shipping_crate:shipping_crate'; then
+            echo 'Patched recipe unlock code is missing from the built Module-Shop artifact.' >&2
+            exit 1
+          fi
           cp "$core_jar" source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar
           python scripts/patch_module_shop_shipping_lang.py
 
