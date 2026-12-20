@@ -18,11 +18,11 @@ mods.manifest.json   模组清单（67 个，含校验值 / 下载地址）
 pack.json            整合包元数据（版本、加载器、材质包清单）
 ```
 
-## 功能说明：Module-Shop（1.4.8-yp，实体出货箱放置崩溃修复测试版）
+## 功能说明：Module-Shop（1.4.4-yp，实体出货箱修复测试版）
 
 Module-Shop 1.8.5 提供齿轮币虚拟钱包、每日商店、每日收购及更完整的玩家经济功能。整合包默认商品池位于 `config/moduleshop/shop_config.json`，货币名设置在 `config/module_shop-common.toml`。玩家使用 `/shop`，管理员使用 `/shop admin`。
 
-`module-shop-shipping-crate` 附属模组将随身出货箱与可放置的实体出货箱分开管理；实体箱固定 27 格，未配置单价的物品按每件 2 齿轮币出售。随身箱配置为三级、最多 27 格，详见 `config/module_shop-common.toml` 的 `[shipping_bin]`。Create 可通过物品能力向实体箱投入；只有箱主可打开或破坏。1.4.7-yp 已作为测试版发布；1.4.8-yp 测试版已发布并修复实体出货箱放置时的崩溃，游戏内放置验证仍待确认。源码位于仓库根目录 `module-shop-shipping-crate/`。
+`module-shop-shipping-crate` 附属模组将随身出货箱与可放置的实体出货箱分开管理；实体箱固定 27 格，未配置单价的物品按每件 2 齿轮币出售。随身箱配置为三级、最多 27 格，详见 `config/module_shop-common.toml` 的 `[shipping_bin]`。Create 可通过物品能力向实体箱投入；只有箱主可打开或破坏。当前修复包重新编号为 1.4.4-yp 测试版；该版本包含实体出货箱搜索名称、收据式结算提示及放置崩溃修复。重打包待完成，游戏内放置验证仍待确认。源码位于仓库根目录 `module-shop-shipping-crate/`。
 
 ## mods.manifest.json
 
@@ -38,7 +38,7 @@ Module-Shop 1.8.5 提供齿轮币虚拟钱包、每日商店、每日收购及�
 ## 重新打包成 mrpack
 
 1. 按 `mods.manifest.json` 生成 `modrinth.index.json`（文件名统一用 `originalName`，不带中文前缀）
-2. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`licenses/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`；1.4.8-yp 测试包将自带 Module-Shop、实体出货箱附属模组与兼容补丁）
+2. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`licenses/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`；1.4.4-yp 测试包将自带 Module-Shop、实体出货箱附属模组与兼容补丁）
 3. 把 `modrinth.index.json` 和 `overrides/` 一起 zip 成 `.mrpack`（zip 内路径用 `/`，`modrinth.index.json` 必须在根目录）
 
 ## 未包含

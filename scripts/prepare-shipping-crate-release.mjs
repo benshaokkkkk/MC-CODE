@@ -39,7 +39,7 @@ for (const mod of manifest.mods) {
 const compatIndex = manifest.mods.findIndex((mod) => mod.originalName === 'cszw_compat-1.0.0.jar');
 manifest.mods.splice(compatIndex >= 0 ? compatIndex : manifest.mods.length, 0, entry);
 
-pack.versionId = '1.4.8-yp';
+pack.versionId = '1.4.4-yp';
 pack.modCount = manifest.mods.length;
 pack.bundledMods = manifest.mods.filter((mod) => mod.source === 'bundled').length;
 pack.artifact = `chongsheng-gaoji-zhiwang-${pack.versionId}.mrpack`;
