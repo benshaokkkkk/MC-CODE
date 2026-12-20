@@ -1,0 +1,5 @@
+{
+  "block.module_shop_shipping_crate.shipping_crate": "Module-Shop Shipping Crate (%s · %s)",
+  "item.module_shop_shipping_crate.shipping_crate": "Module-Shop Shipping Crate",
+  "message.module_shop_shipping_crate.not_owner": "This shipping crate belongs to %s. Only its owner may open it."
+}

@@ -1,0 +1,52 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+
+group = 'com.cszw'
+version = '1.0.0'
+base.archivesName = 'module-shop-shipping-crate'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+neoForge {
+    version = '21.1.268'
+    runs {
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+        }
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+    }
+    mods {
+        module_shop_shipping_crate {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+dependencies {
+    // Compile against the exact Module-Shop build bundled with this pack. The add-on
+    // intentionally shares its per-player ShippingBin data rather than creating a wallet.
+    compileOnly files('../source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar')
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.neoforged.net/releases' }
+}
+
+jar {
+    manifest {
+        attributes([
+            'Implementation-Title': 'module-shop-shipping-crate',
+            'Implementation-Version': project.version
+        ])
+    }
+}

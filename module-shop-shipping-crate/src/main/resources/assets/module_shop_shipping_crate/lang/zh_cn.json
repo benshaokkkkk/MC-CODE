@@ -1,0 +1,5 @@
+{
+  "block.module_shop_shipping_crate.shipping_crate": "Module-Shop 出货箱（%s · %s）",
+  "item.module_shop_shipping_crate.shipping_crate": "Module-Shop 出货箱",
+  "message.module_shop_shipping_crate.not_owner": "这是 %s 的出货箱，只有箱主可以打开。"
+}
