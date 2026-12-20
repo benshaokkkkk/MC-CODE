@@ -20,4 +20,4 @@ Requires Java 21 and Gradle 8.10.2. From the repository root:
 gradle -p module-shop-shipping-crate clean jar
 ```
 
-The project compiles against `source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar` and is intentionally coupled to that Module-Shop data model. The add-on has not yet been compiled or tested in-game; do not treat it as a released or verified mod.
+The project compiles against `source/bundled/Module-Shop-1.8.5-for-NeoForge-1.21.1.jar` and is intentionally coupled to that Module-Shop data model. A Java 21 / Gradle 8.10.2 CI build succeeded on 2026-12-20. It has not yet been tested in-game, bundled into a modpack release, or verified for Create behavior; do not treat it as a released or game-tested mod.
