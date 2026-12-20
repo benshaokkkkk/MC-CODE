@@ -1,17 +1,17 @@
 {
   "name": "重生之搞机之王",
-  "versionId": "1.4.5-yp",
+  "versionId": "1.4.4-yp",
   "game": "minecraft",
   "dependencies": {
     "minecraft": "1.21.1",
     "neoforge": "21.1.268"
   },
-  "summary": "保留 Module-Shop 经济与商店，并新增可由 Create 自动投料的实体收购箱（NeoForge 1.21.1）",
-  "modCount": 67,
+  "summary": "以机械动力（Create 6.0.10）为核心，新增 SellBoxShop 实体出货箱与自动售卖的 NeoForge 1.21.1 整合包",
+  "modCount": 65,
   "modrinthMods": 57,
   "curseforgeMods": 6,
-  "bundledMods": 3,
-  "artifact": "chongsheng-gaoji-zhiwang-1.4.5-yp.mrpack",
+  "bundledMods": 1,
+  "artifact": "chongsheng-gaoji-zhiwang-1.4.4-yp.mrpack",
   "resourcepacks": [],
   "githubMods": 1
 }

@@ -37,16 +37,6 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.10.2'
-
-      - name: Build Module-Shop Create sell-box bridge
-        run: |
-          gradle -p module-shop-create-sellbox clean jar
-          cp module-shop-create-sellbox/build/libs/cszw_module_shop_bridge-1.0.0.jar source/bundled/
-
       - name: Build .mrpack and server.zip
         run: node scripts/build-release.mjs
 

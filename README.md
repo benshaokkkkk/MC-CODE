@@ -10,15 +10,15 @@
 
 **Minecraft 1.21.1 · NeoForge 21.1.268 · 以 Create 6.0.10 为核心**
 
-**67 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · Module-Shop 齿轮币商店 + Create 自动收购箱**
+**65 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · SellBoxShop 实体出货箱自动售卖**
 
 </div>
 
 ## 下载安装
 
-在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.2.mrpack`，或测试版 `chongsheng-gaoji-zhiwang-1.4.5-yp.mrpack`，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
+在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.2.mrpack`，或测试版 `chongsheng-gaoji-zhiwang-1.4.4-yp.mrpack`，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
 
-**开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；若使用 1.4.5-yp 测试版客户端，则下载同页的 `chongsheng-gaoji-zhiwang-1.4.5-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
+**开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；若使用 1.4.4-yp 测试版客户端，则下载同页的 `chongsheng-gaoji-zhiwang-1.4.4-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
 
 首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。6 个模组（FTB Library、FTB Ultimine 连锁破坏、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
 
@@ -45,28 +45,28 @@
 - `options.txt` — 游戏设置
 - `PCL/` — PCL 启动器实例元数据
 - `shaderpacks/` — 光影设置存根（光影 zip 不随包分发）
-- `mods.manifest.json` — 67 个模组的清单、校验值与下载地址
-- `bundled/` — 整合包自带的 Module-Shop、Create 自动收购箱兼容桥和兼容补丁 jar
-- `module-shop-create-sellbox/` — 自动收购箱桥接模组源码（Gradle 构建）
+- `mods.manifest.json` — 65 个模组的清单、校验值与下载地址
+- `bundled/` — 整合包自带的兼容补丁 jar（源码见 [`compat-mod/`](compat-mod/)）；SellBoxShop 从官方 GitHub Release 下载
 - `pack.json` — 版本、加载器、包图标
 
 重新打包方法见 [`source/README.md`](source/README.md)。
 
 ## 内容
 
-- 67 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、Module-Shop 商店与齿轮币、Create 自动收购箱、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
+- 65 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、SellBoxShop 实体出货箱与自动售卖、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
 - 光影 zip 本体不随包分发（需自行下载放入 `shaderpacks/`）：
   - Complementary Reimagined r5.10（设置已含）
   - iterationT 3.2（作者 Tahnass，官方下载 <https://www.minegraph.cn/shaderpacks/12>；画面很好但很吃显卡，建议配合 GGTU 使用，不支持 Mac）
 - KubeJS 网页服务保持关闭（安全加固）
 
-## 1.4.5-yp 测试版｜Module-Shop + Create 自动收购箱
+## 1.4.4-yp 测试版｜SellBoxShop 实体出货箱
 
-- 保留 Module-Shop 1.8.5、齿轮币钱包和每日商店；恢复客户端所需 AtomLib。
-- 移除独立经济的 SellBoxShop，新增本整合包自制的 Module-Shop 自动收购箱桥接模组；出货收益直接进入箱主的 Module-Shop 齿轮币余额。
-- 收购箱有 27 格库存，支持 NeoForge 标准物品输入接口，可用 Create 漏斗口等自动投料；每秒尝试出售有定价的物品。放置后先由箱主右键认领。
-- 初始单价：铁锭 8、铜锭 4、金锭 12、钻石 32。价格表位于 [`source/config/module_shop_create_sellbox/prices.json`](source/config/module_shop_create_sellbox/prices.json)，可编辑后重启游戏。
-- 此桥接模组尚未完成游戏内联调；请先在备份/测试存档用少量物品确认 Create 漏斗输入、箱主归属和齿轮币入账，再用于正式世界。
+- 删除 Module-Shop 与 AtomLib，改用 SellBoxShop 1.6.6（NeoForge 1.21.1）。
+- 新增可放置的实体出货箱；出货箱支持标准物品存取接口，可用 Create 漏斗口等自动投料，箱内有定价的物品按自动出售周期结算给箱主。
+- 初始收购价：铁锭 8、铜锭 4、金锭 12、钻石 32。持有物品使用 `/sellbox handset <价格>` 改价；出货箱放置后先右键认领。
+- 价格模板位于 [`source/config/SellBox/sellbox_prices.txt`](source/config/SellBox/sellbox_prices.txt)，全局价格配置启用。
+- 从 1.4.2 或更早版本升级的玩家，旧自制齿轮币余额会尝试迁移至 SellBoxShop；已在 1.4.3-yp 迁移进 Module-Shop 的余额无法自动读取，升级前请备份并记录余额，需在新模组中手动补发。
+- 此版本仍是测试版。Create 投料兼容基于 SellBoxShop 暴露的标准物品接口，建议先在测试世界验证出货箱位置、过滤器和结算周期。
 
 ## 1.4.2 更新说明
 
