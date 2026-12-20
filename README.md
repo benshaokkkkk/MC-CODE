@@ -10,7 +10,7 @@
 
 **Minecraft 1.21.1 · NeoForge 21.1.268 · 以 Create 6.0.10 为核心**
 
-**65 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · 言出法随 AI 同伴**
+**66 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · Module-Shop 齿轮币交易**
 
 </div>
 
@@ -18,7 +18,7 @@
 
 在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.2.mrpack`，或测试版 `chongsheng-gaoji-zhiwang-1.4.3-yp.mrpack`，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
 
-**开服**：同页下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`（服务器版，已预装 NeoForge 21.1.268 + 53 个服务端模组），解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
+**开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；若使用 1.4.3-yp 测试版客户端，则下载同页的 `chongsheng-gaoji-zhiwang-1.4.3-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
 
 首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。6 个模组（FTB Library、FTB Ultimine 连锁破坏、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
 
@@ -45,25 +45,27 @@
 - `options.txt` — 游戏设置
 - `PCL/` — PCL 启动器实例元数据
 - `shaderpacks/` — 光影设置存根（光影 zip 不随包分发）
-- `mods.manifest.json` — 65 个模组的清单、校验值与下载地址
-- `bundled/` — 整合包自带的模组 jar（兼容补丁，源码见 [`compat-mod/`](compat-mod/)）
+- `mods.manifest.json` — 66 个模组的清单、校验值与下载地址
+- `bundled/` — 整合包自带的模组 jar（Module-Shop 与兼容补丁；兼容补丁源码见 [`compat-mod/`](compat-mod/)）
 - `pack.json` — 版本、加载器、包图标
 
 重新打包方法见 [`source/README.md`](source/README.md)。
 
 ## 内容
 
-- 65 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
+- 66 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、Module-Shop 交易与经济系统、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
 - 光影 zip 本体不随包分发（需自行下载放入 `shaderpacks/`）：
   - Complementary Reimagined r5.10（设置已含）
   - iterationT 3.2（作者 Tahnass，官方下载 <https://www.minegraph.cn/shaderpacks/12>；画面很好但很吃显卡，建议配合 GGTU 使用，不支持 Mac）
 - KubeJS 网页服务保持关闭（安全加固）
 
-## 1.4.3-yp 测试版｜齿轮币交易
+## 1.4.3-yp 测试版｜Module-Shop 齿轮币交易
 
-- 新增**齿轮币交易**：每位玩家独立、持久化的虚拟钱包；没有实体货币物品或配方。
-- 商店出售粗铁矿 / 粗铜 / 粗金 / 钻石；商店收购铁锭 / 金锭 / 钻石；支持输入数量、按单价结算和脚下掉落。
-- 商店按 V 打开，Esc 逐层退出。分类、商品和单价配置见 [`source/kubejs/config/gear_coin_trade.json`](source/kubejs/config/gear_coin_trade.json)，系统说明见 [`docs/gear-coin-trade.md`](docs/gear-coin-trade.md)。
+- 使用 Module-Shop 1.8.5 替换自制商店，货币显示名为“齿轮币”；保留玩家独立虚拟钱包与服务端权威交易。
+- 预置粗铁矿 / 粗铜 / 粗金 / 钻石购买项，以及铁锭 / 金锭 / 钻石收购项。管理入口为 `/shop admin`，玩家可用 `/shop` 或模组按键打开。
+- 旧版 `cszwGearCoins` 余额会在玩家首次登录时迁移至新钱包。购买物品进入背包，背包满时转入邮箱。
+- 整合包默认模板：[`source/config/moduleshop/shop_config.json`](source/config/moduleshop/shop_config.json)；货币名与交易上限：[`source/config/module_shop-common.toml`](source/config/module_shop-common.toml)。新世界自动应用；既有世界需由管理员从 `/shop admin` 导入模板。
+- 移除言出法随 Numen；添加 Module-Shop 及客户端所需 AtomLib（客户端依赖会随整合包自动下载，服务器包不含 AtomLib）。
 
 ## 1.4.2 更新说明
 

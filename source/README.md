@@ -8,19 +8,19 @@
 PCL/                 PCL 启动器实例元数据
 config/              模组配置（运行时生成，可改）
 kubejs/              KubeJS 脚本与资源
-  client_scripts/gear_coin_trade.js  齿轮币交易界面
-  server_scripts/gear_coin_trade.js  齿轮币钱包与交易逻辑
-  config/gear_coin_trade.json        商品分类与价格
-  startup_scripts/                   启动脚本
+  server_scripts/module_shop_balance_migration.js  旧齿轮币余额的一次性迁移
+config/module_shop-common.toml       Module-Shop 货币名与默认设置
+config/moduleshop/shop_config.json  Module-Shop 商品模板
+bundled/                             整合包自带的模组 jar
 shaderpacks/         光影设置存根（光影 zip 本体不随包分发）
 options.txt          游戏内设置
-mods.manifest.json   模组清单（65 个，含 SHA1 / 下载地址）
+mods.manifest.json   模组清单（66 个，含校验值 / 下载地址）
 pack.json            整合包元数据（版本、加载器、材质包清单）
 ```
 
-## 功能说明：齿轮币交易（1.4.3-yp）
+## 功能说明：Module-Shop（1.4.3-yp）
 
-系统实现与测试步骤见 [`../docs/gear-coin-trade.md`](../docs/gear-coin-trade.md)。商品价格和分类单独配置在 `kubejs/config/gear_coin_trade.json`；客户端 UI 与服务端钱包/交易分别在 `client_scripts/gear_coin_trade.js`、`server_scripts/gear_coin_trade.js`。钱包绑定玩家 persistentData，不是可持有物品。
+Module-Shop 1.8.5 提供齿轮币虚拟钱包、每日商店、每日收购及更完整的玩家经济功能。整合包默认商品池位于 `config/moduleshop/shop_config.json`，货币名设置在 `config/module_shop-common.toml`。`kubejs/server_scripts/module_shop_balance_migration.js` 仅负责把旧自制商店余额一次性迁移到新钱包。玩家使用 `/shop`，管理员使用 `/shop admin`。
 
 ## mods.manifest.json
 
@@ -29,14 +29,14 @@ pack.json            整合包元数据（版本、加载器、材质包清单�
 | `name` | 模组中文名（无中文别名的用原文件名） |
 | `file` | 安装后路径，如 `mods/xxx.jar` |
 | `originalName` | 清理后的原始文件名（不含中文前缀） |
-| `sha1` / `size` | 文件校验值 |
+| `sha1` / `sha256` / `size` | 文件校验值（某些 GitHub 资产使用 SHA-256） |
 | `source` | `modrinth` / `curseforge` / `github`（安装时自动下载）或 `bundled`（打进 overrides） |
 | `project` / `version` / `url` | Modrinth 项目 ID、版本号、直链（CurseForge 条目 `project` / `version` 留空） |
 
 ## 重新打包成 mrpack
 
 1. 按 `mods.manifest.json` 生成 `modrinth.index.json`（文件名统一用 `originalName`，不带中文前缀）
-2. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`，本版无）
+2. `overrides/` 放入：`PCL/`、`config/`、`kubejs/`、`shaderpacks/`、`licenses/`、`options.txt`，以及 `source = bundled` 的模组 jar（放到 `overrides/mods/`；本版自带 Module-Shop 与兼容补丁）
 3. 把 `modrinth.index.json` 和 `overrides/` 一起 zip 成 `.mrpack`（zip 内路径用 `/`，`modrinth.index.json` 必须在根目录）
 
 ## 未包含

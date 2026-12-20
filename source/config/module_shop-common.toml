@@ -1,0 +1,21 @@
+# Module-Shop 1.8.5 的整合包默认设置。
+# 配置文件必须使用 UTF-8 无 BOM 编码。
+
+[wallet]
+currencyName = "齿轮币"
+currencySymbol = ""
+initialBalance = 0
+maxBalance = 9999999999
+
+[shop_template]
+templateInitEnabled = true
+crossWorldCatalogSync = true
+
+[daily_shop]
+dailyShopSlots = 4
+dailyShopCommonLimit = 0
+
+[daily_buyback]
+buybackSlots = 3
+buybackCapacity = 999
+buybackAllBonus = 0

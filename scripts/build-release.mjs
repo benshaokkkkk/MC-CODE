@@ -9,7 +9,7 @@ const WORK_DIR = path.join(ROOT, 'work');
 const DIST_DIR = path.join(ROOT, 'dist');
 const MODS_CACHE = path.join(WORK_DIR, 'mods_cache');
 
-const CLIENT_ONLY_RE = /^(iris|sodium|entityculling|ImmediatelyFast|colorwheel|Searchables|IMBlocker|Controlling|MouseTweaks|NeoForgeGGTU|reflex-neoforge|cszw_compat)-/i;
+const CLIENT_ONLY_RE = /^(iris|sodium|entityculling|ImmediatelyFast|colorwheel|Searchables|IMBlocker|Controlling|MouseTweaks|NeoForgeGGTU|reflex-neoforge|cszw_compat|atomlib)-/i;
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -124,8 +124,10 @@ async function downloadMod(mod) {
     return local;
   }
   const outPath = path.join(MODS_CACHE, mod.originalName);
-  if (fs.existsSync(outPath) && hashFile(outPath, 'sha1') === mod.sha1.toLowerCase()) {
-    return outPath;
+  if (fs.existsSync(outPath)) {
+    const cacheMatchesSha1 = mod.sha1 && hashFile(outPath, 'sha1') === mod.sha1.toLowerCase();
+    const cacheMatchesSha256 = mod.sha256 && hashFile(outPath, 'sha256') === mod.sha256.toLowerCase();
+    if (cacheMatchesSha1 || cacheMatchesSha256) return outPath;
   }
   let lastErr;
   for (let attempt = 1; attempt <= 4; attempt++) {
@@ -139,8 +141,15 @@ async function downloadMod(mod) {
       if (!res.ok) throw new Error(`HTTP ${res.status} for ${mod.url}`);
       const buf = Buffer.from(await res.arrayBuffer());
       const sha1 = crypto.createHash('sha1').update(buf).digest('hex');
+      const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
       if (mod.sha1 && sha1 !== mod.sha1.toLowerCase()) {
         throw new Error(`SHA1 mismatch for ${mod.originalName}: got ${sha1}, expected ${mod.sha1}`);
+      }
+      if (mod.sha256 && sha256 !== mod.sha256.toLowerCase()) {
+        throw new Error(`SHA256 mismatch for ${mod.originalName}: got ${sha256}, expected ${mod.sha256}`);
+      }
+      if (mod.size && buf.length !== mod.size) {
+        throw new Error(`Size mismatch for ${mod.originalName}: got ${buf.length}, expected ${mod.size}`);
       }
       fs.writeFileSync(outPath, buf);
       return outPath;
@@ -207,6 +216,7 @@ async function main() {
   for (const sub of ['PCL', 'config', 'kubejs', 'shaderpacks']) {
     copyDir(path.join(SOURCE_DIR, sub), path.join(overridesDir, sub));
   }
+  copyDir(path.join(SOURCE_DIR, 'licenses'), path.join(overridesDir, 'licenses'));
   if (fs.existsSync(path.join(SOURCE_DIR, 'options.txt'))) {
     fs.copyFileSync(path.join(SOURCE_DIR, 'options.txt'), path.join(overridesDir, 'options.txt'));
   }
@@ -279,6 +289,7 @@ async function main() {
 
   copyDir(path.join(SOURCE_DIR, 'config'), path.join(serverDir, 'config'));
   copyDir(path.join(SOURCE_DIR, 'kubejs'), path.join(serverDir, 'kubejs'));
+  copyDir(path.join(SOURCE_DIR, 'licenses'), path.join(serverDir, 'licenses'));
 
   fs.writeFileSync(
     path.join(serverDir, 'eula.txt'),
@@ -365,7 +376,7 @@ async function main() {
     '【包含内容】',
     `- NeoForge ${nfVer} 服务端（已预装，libraries/ 齐全，开服无需联网下载）`,
     `- ${serverModCount} 个服务端模组（客户端 ${manifest.mods.length} 个中剔除 ${clientOnlyCount} 个纯客户端模组：Iris、钠 Sodium、实体剔除、`,
-    '  ImmediatelyFast、Colorwheel、Searchables、IMBlocker、Controlling、MouseTweaks、GGTU、Reflex、兼容补丁）',
+    '  ImmediatelyFast、Colorwheel、Searchables、IMBlocker、Controlling、MouseTweaks、GGTU、Reflex、AtomLib、兼容补丁）',
     `- 与客户端 ${version} 一致的 config/ 与 kubejs/`,
     '',
     '【环境要求】',

@@ -7,10 +7,10 @@
     "neoforge": "21.1.268"
   },
   "summary": "以机械动力（Create 6.0.10）为核心的 NeoForge 1.21.1 整合包",
-  "modCount": 65,
+  "modCount": 66,
   "modrinthMods": 57,
   "curseforgeMods": 6,
-  "bundledMods": 1,
+  "bundledMods": 2,
   "artifact": "chongsheng-gaoji-zhiwang-1.4.3-yp.mrpack",
   "resourcepacks": [],
   "githubMods": 1
