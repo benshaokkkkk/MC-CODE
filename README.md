@@ -10,15 +10,15 @@
 
 **Minecraft 1.21.1 · NeoForge 21.1.268 · 以 Create 6.0.10 为核心**
 
-**66 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · Module-Shop 齿轮币交易**
+**67 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · Module-Shop 齿轮币交易与实体出货箱**
 
 </div>
 
 ## 下载安装
 
-在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.2.mrpack`，或测试版 `chongsheng-gaoji-zhiwang-1.4.3-yp.mrpack`，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。
+在 [Releases](../../releases) 页面下载正式版 `chongsheng-gaoji-zhiwang-1.4.2.mrpack`，或测试版 `chongsheng-gaoji-zhiwang-1.4.4-yp.mrpack`，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。`1.4.3-yp` 与 `1.4.4-yp` 是平辈独立测试版，存档与钱包不自动迁移。
 
-**开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；若使用 1.4.3-yp 测试版客户端，则下载同页的 `chongsheng-gaoji-zhiwang-1.4.3-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
+**开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；若使用 1.4.4-yp 测试版客户端，则下载同页的 `chongsheng-gaoji-zhiwang-1.4.4-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
 
 首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。6 个模组（FTB Library、FTB Ultimine 连锁破坏、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
 
@@ -45,19 +45,27 @@
 - `options.txt` — 游戏设置
 - `PCL/` — PCL 启动器实例元数据
 - `shaderpacks/` — 光影设置存根（光影 zip 不随包分发）
-- `mods.manifest.json` — 66 个模组的清单、校验值与下载地址
-- `bundled/` — 整合包自带的模组 jar（Module-Shop 与兼容补丁；兼容补丁源码见 [`compat-mod/`](compat-mod/)）
+- `mods.manifest.json` — 67 个模组的清单、校验值与下载地址
+- `bundled/` — 整合包自带的模组 jar（Module-Shop、出货箱附属模组与兼容补丁；兼容补丁源码见 [`compat-mod/`](compat-mod/)）
 - `pack.json` — 版本、加载器、包图标
 
 重新打包方法见 [`source/README.md`](source/README.md)。
 
 ## 内容
 
-- 66 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、Module-Shop 交易与经济系统、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
+- 67 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、Module-Shop 交易与经济系统及共享出货箱方块、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
 - 光影 zip 本体不随包分发（需自行下载放入 `shaderpacks/`）：
   - Complementary Reimagined r5.10（设置已含）
   - iterationT 3.2（作者 Tahnass，官方下载 <https://www.minegraph.cn/shaderpacks/12>；画面很好但很吃显卡，建议配合 GGTU 使用，不支持 Mac）
 - KubeJS 网页服务保持关闭（安全加固）
+
+## 1.4.4-yp 测试版｜Module-Shop 实体出货箱
+
+- 新增 Module-Shop 出货箱附属模组：木桶外观的实体方块直接读写箱主原有的 Module-Shop 出货箱库存，不建立第二套钱包或仓储数据。
+- 方块等级、槽位、售价规则、每日额度、升级费用与结算全部沿用 Module-Shop 1.8.5 配置；箱主可通过界面自由存取物品，符合出货规则的物品由原系统结算。
+- 支持 Create 通过物品能力向方块投入物品；自动化只可投入，不可抽取。其他玩家不能打开或破坏箱子。
+- 纹理暂用原版木桶。附属模组通过 Java 21 / Gradle 编译，但尚未完成游戏内 Create、权限和结算联调；请先用备份存档测试，不将兼容性视为已验证。
+- 本测试版与 `1.4.3-yp` 为平辈独立版本，不包含存档/钱包迁移承诺。
 
 ## 1.4.3-yp 测试版｜Module-Shop 齿轮币交易
 
