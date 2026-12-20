@@ -4,7 +4,6 @@ import com.cszw.moduleshippingcrate.registry.ModContent;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
@@ -15,8 +14,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class ModuleShopShippingCrate {
     public static final String MOD_ID = "module_shop_shipping_crate";
 
-    public ModuleShopShippingCrate() {
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public ModuleShopShippingCrate(IEventBus modBus) {
         ModContent.BLOCKS.register(modBus);
         ModContent.ITEMS.register(modBus);
         ModContent.BLOCK_ENTITIES.register(modBus);

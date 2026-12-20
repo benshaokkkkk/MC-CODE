@@ -4,11 +4,12 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -19,7 +20,6 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.neoforge.common.util.ItemInteractionResult;
 import org.jetbrains.annotations.Nullable;
 import com.cszw.moduleshippingcrate.registry.ModContent;
 
@@ -47,12 +47,6 @@ public final class ShippingCrateBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
-        return openCrate(level, pos, player) ? InteractionResult.CONSUME : InteractionResult.FAIL;
-    }
-
-    @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                Player player, net.minecraft.world.InteractionHand hand,
                                                BlockHitResult hit) {
@@ -75,14 +69,15 @@ public final class ShippingCrateBlock extends BaseEntityBlock {
         var container = crate.createMenuContainer();
         var provider = new SimpleMenuProvider((id, inventory, openedBy) -> {
             int rows = Math.max(1, Math.min(6, (slots + 8) / 9));
-            return switch (rows) {
-                case 1 -> ChestMenu.oneRow(id, inventory, container);
-                case 2 -> ChestMenu.twoRows(id, inventory, container);
-                case 3 -> ChestMenu.threeRows(id, inventory, container);
-                case 4 -> ChestMenu.fourRows(id, inventory, container);
-                case 5 -> ChestMenu.fiveRows(id, inventory, container);
-                default -> ChestMenu.sixRows(id, inventory, container);
+            MenuType<?> menuType = switch (rows) {
+                case 1 -> MenuType.GENERIC_9x1;
+                case 2 -> MenuType.GENERIC_9x2;
+                case 3 -> MenuType.GENERIC_9x3;
+                case 4 -> MenuType.GENERIC_9x4;
+                case 5 -> MenuType.GENERIC_9x5;
+                default -> MenuType.GENERIC_9x6;
             };
+            return new ChestMenu(menuType, id, inventory, container, rows);
         }, Component.translatable("block.module_shop_shipping_crate.shipping_crate",
                 crate.getOwnerName(), crate.shippingLevelLabel()));
         serverPlayer.openMenu(provider, pos);
