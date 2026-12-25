@@ -16,7 +16,7 @@
 
 ## 下载安装
 
-在 [Releases](../../releases) 页面下载正式版或测试版整合包，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。当前准备发布的测试版为 `1.4.6-yp`：包含 Module-Shop 1.9.1 出货箱内容、Create: Integrated Farming，以及雪林溪谷/机械工坊世界加载背景。
+在 [Releases](../../releases) 页面下载正式版或测试版整合包，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。测试版 `1.4.6-yp` 已发布，包含 Module-Shop 1.9.1 出货箱内容、Create: Integrated Farming，以及雪林溪谷/机械工坊世界加载背景。
 
 **开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；使用测试版客户端时，下载与该版号相同的 `chongsheng-gaoji-zhiwang-1.4.6-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
 
@@ -64,7 +64,7 @@
 - 世界加载时随机显示雪林溪谷或机械工坊截图；Better Loading Screen NeoForge 1.21.1 负责加载进度显示。NeoForge 最早期启动窗口仍是原版画面。
 - 新增 Create: Integrated Farming 1.4.4（适配 Create 6.0.10）；Create: Dragons Plus 与 Farmer's Delight 前置已在包内。
 - 延续 Module-Shop 1.9.1 随身/实体出货箱、独立库存、每日结算及箱主权限等 1.4.6 内容。
-- `.mrpack` / 服务器包由 GitHub Actions 生成并发布；游戏内画面仍待实际启动验证。
+- `.mrpack` 与服务器包已由 GitHub Actions 构建并发布；兼容补丁已编译，游戏内画面仍待实际启动验证。
 
 ## 1.4.5-yp 测试版｜Module-Shop 1.9.1 与出售架定制
 
