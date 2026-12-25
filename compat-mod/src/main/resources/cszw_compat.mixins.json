@@ -4,6 +4,6 @@
   "package": "top.webtools.cszw.compat.mixin",
   "plugin": "top.webtools.cszw.compat.CompatPlugin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["ReflexSchedulerMixin", "IMManagerMixin", "LinuxKeyMonitorMixin"],
+  "client": ["ReflexSchedulerMixin", "IMManagerMixin", "LinuxKeyMonitorMixin", "LoadingScreenBackgroundMixin"],
   "injectors": { "defaultRequire": 0 }
 }

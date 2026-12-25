@@ -10,17 +10,17 @@
 
 **Minecraft 1.21.1 · NeoForge 21.1.268 · 以 Create 6.0.10 为核心**
 
-**67 个模组 · 机械动力及 13 个附属 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · Module-Shop 齿轮币交易与实体出货箱**
+**69 个模组 · 机械动力农耕自动化 · 森罗物语酒馆美食线 · Tectonic 新地形 · FTB 任务系统 · Module-Shop 齿轮币交易与实体出货箱**
 
 </div>
 
 ## 下载安装
 
-在 [Releases](../../releases) 页面下载正式版或测试版整合包，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。当前准备的下一测试版编号为 `1.4.5-yp`；此版本升级 Module-Shop 至 1.9.1，并将每日商店改为“出售架”、每日收购改为“高价收购”，移除两页的刷新/翻牌操作并取消条目数量上限。核心、附属及打包清单已通过 GitHub Actions 构建；完整 `.mrpack` / 服务器包发布流程和游戏内验证尚未执行。
+在 [Releases](../../releases) 页面下载正式版或测试版整合包，**直接拖进 PCL2 / HMCL** 启动器窗口，按提示确认安装即可。当前准备发布的测试版为 `1.4.6-yp`：包含 Module-Shop 1.9.1 出货箱内容、Create: Integrated Farming，以及雪林溪谷/机械工坊世界加载背景。
 
-**开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；使用测试版客户端时，下载与该版号相同的 `chongsheng-gaoji-zhiwang-1.4.5-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
+**开服**：正式版下载 `chongsheng-gaoji-zhiwang-1.4.2-server.zip`；使用测试版客户端时，下载与该版号相同的 `chongsheng-gaoji-zhiwang-1.4.6-yp-server.zip`。解压后双击 `run.bat`（Linux 用 `./run.sh`）即可开服，需 Java 21，详见包内《开服说明.txt》。
 
-首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。6 个模组（FTB Library、FTB Ultimine 连锁破坏、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
+首次启动会自动下载模组（Modrinth 直链为主，PCL2 内可切换下载源）。7 个模组（含 Create: Integrated Farming，以及 FTB Library、FTB Ultimine、FTB 任务、FTB 团队、旅人标题、YUNG's API）走 CurseForge 直链，同样安装时自动下载。
 
 ## 手机游玩（安卓）
 
@@ -45,7 +45,7 @@
 - `options.txt` — 游戏设置
 - `PCL/` — PCL 启动器实例元数据
 - `shaderpacks/` — 光影设置存根（光影 zip 不随包分发）
-- `mods.manifest.json` — 67 个模组的清单、校验值与下载地址
+- `mods.manifest.json` — 69 个模组的清单、校验值与下载地址
 - `bundled/` — 整合包自带的模组 jar（Module-Shop、出货箱附属模组与兼容补丁；兼容补丁源码见 [`compat-mod/`](compat-mod/)）
 - `pack.json` — 版本、加载器、包图标
 
@@ -53,11 +53,18 @@
 
 ## 内容
 
-- 67 个模组：机械动力本体及 13 个附属、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、Module-Shop 交易与经济系统及共享出货箱方块、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
+- 69 个模组：机械动力本体及 14 个附属（含 Create: Integrated Farming）、森罗物语（厨房 / 酒馆 / 厨房自动化）+ 农夫乐事、苦力怕烟花、Tectonic + Lithostitched 新地形生成、**FTB 任务系统（任务 + 团队）与旅人标题**、Module-Shop 交易与经济系统及共享出货箱方块、性能优化（钠 / 实体剔除 / FerriteCore / ModernFix / Lithium / ImmediatelyFast / Clumps）、GGTU 超分辨率与插帧、Reflex 低延迟、Better Loading Screen（世界加载进度）、Colorwheel（光影兼容）、Polymorph（配方冲突修复）、小地图、JEI、KubeJS 等
 - 光影 zip 本体不随包分发（需自行下载放入 `shaderpacks/`）：
   - Complementary Reimagined r5.10（设置已含）
   - iterationT 3.2（作者 Tahnass，官方下载 <https://www.minegraph.cn/shaderpacks/12>；画面很好但很吃显卡，建议配合 GGTU 使用，不支持 Mac）
 - KubeJS 网页服务保持关闭（安全加固）
+
+## 1.4.6-yp 测试版｜世界加载背景与集成农耕
+
+- 世界加载时随机显示雪林溪谷或机械工坊截图；Better Loading Screen NeoForge 1.21.1 负责加载进度显示。NeoForge 最早期启动窗口仍是原版画面。
+- 新增 Create: Integrated Farming 1.4.4（适配 Create 6.0.10）；Create: Dragons Plus 与 Farmer's Delight 前置已在包内。
+- 延续 Module-Shop 1.9.1 随身/实体出货箱、独立库存、每日结算及箱主权限等 1.4.6 内容。
+- `.mrpack` / 服务器包由 GitHub Actions 生成并发布；游戏内画面仍待实际启动验证。
 
 ## 1.4.5-yp 测试版｜Module-Shop 1.9.1 与出售架定制
 

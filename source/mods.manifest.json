@@ -752,6 +752,25 @@
       "source": "bundled",
       "version": "1.0.0",
       "manifestName": "cszw_compat-1.0.0.jar"
+    },
+    {
+      "name": "机械动力：集成农耕 Create: Integrated Farming 1.4.4",
+      "file": "mods/create-integrated-farming-1.4.4.jar",
+      "originalName": "create-integrated-farming-1.4.4.jar",
+      "size": 869542,
+      "source": "curseforge",
+      "project": "",
+      "version": "1.4.4",
+      "url": "https://mediafilez.forgecdn.net/files/9676/613/create-integrated-farming-1.4.4.jar"
+    },
+    {
+      "name": "世界加载画面 Better Loading Screen 1.4.3（客户端）",
+      "file": "mods/betterloadingscreen-1.4.3-neoforge-1.21.1.jar",
+      "originalName": "betterloadingscreen-1.4.3-neoforge-1.21.1.jar",
+      "source": "github",
+      "project": "U4PLUS/better-loading-screen-mod-NeoForge",
+      "version": "1.4.3-neoforge-1.21.1",
+      "url": "https://github.com/U4PLUS/better-loading-screen-mod-NeoForge/releases/download/v1.4.3-neoforge-1.21.1/betterloadingscreen-1.4.3-neoforge-1.21.1.jar"
     }
   ]
 }

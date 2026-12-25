@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/benshaokkkkk/MC-CODE/issues"
 
 [[mods]]
 modId = "cszw_compat"
-version = "1.0.0"
+version = "1.0.1"
 displayName = "重生之搞机之王 · 兼容补丁"
 authors = "benshaokkkkk / wecccFK"
 description = '''

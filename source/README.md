@@ -14,15 +14,21 @@ config/moduleshop/shop_config.json  Module-Shop 商品模板
 bundled/                             整合包自带的模组 jar（Module-Shop、出货箱附属、兼容补丁）
 shaderpacks/         光影设置存根（光影 zip 本体不随包分发）
 options.txt          游戏内设置
-mods.manifest.json   模组清单（67 个，含校验值 / 下载地址）
+mods.manifest.json   模组清单（69 个，含校验值 / 下载地址）
 pack.json            整合包元数据（版本、加载器、材质包清单）
 ```
 
-## 功能说明：Module-Shop（1.4.5-yp，1.9.1 升级测试版）
+## 功能说明：Module-Shop（1.4.6-yp，1.9.1 升级测试版）
 
 Module-Shop 1.9.1 提供齿轮币虚拟钱包、出售架、高价收购及玩家经济功能。出售架商品直接展示，不再翻牌或手动刷新；高价收购不再提供刷新；两边都不设 999 数量上限。整合包默认商品池位于 `config/moduleshop/shop_config.json`，货币名设置在 `config/module_shop-common.toml`。玩家使用 `/shop`，管理员使用 `/shop admin`。
 
 `module-shop-shipping-crate` 附属模组 1.1.4 将随身出货箱与可放置实体出货箱分开管理；实体箱固定 27 格，未配置单价的物品按每件 2 齿轮币出售。随身箱配置为三级、最多 27 格，详见 `config/module_shop-common.toml` 的 `[shipping_bin]`。Create 可通过物品能力向实体箱投入；只有箱主可打开或破坏。Module-Shop 1.9.1 核心与附属已通过 GitHub Actions 编译；实际游戏联调和实体箱放置验证仍待确认。源码位于仓库根目录 `module-shop-shipping-crate/`。
+
+## 1.4.6-yp 新增加载画面与模组
+
+- 世界加载背景素材存于 `compat-mod/src/main/resources/assets/cszw_compat/textures/gui/`；每次进入世界随机抽取雪林溪谷或机械工坊图。NeoForge 最早期启动窗口保持原版。
+- `cszw_compat` 1.0.1 客户端 Mixin 将图片画在世界加载界面背景层；Better Loading Screen 1.4.3 提供 NeoForge 1.21.1 进度显示。
+- Create: Integrated Farming 1.4.4 适配 Create 6.0.10；Create: Dragons Plus 与 Farmer's Delight 已包含在模组清单中。
 
 ## mods.manifest.json
 

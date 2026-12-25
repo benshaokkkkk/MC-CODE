@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const packVersion = process.env.PACK_VERSION_ID || '1.4.5-yp';
+const packVersion = process.env.PACK_VERSION_ID || '1.4.6-yp';
 const coreVersion = '1.9.1';
 const addonVersion = '1.1.4';
 const coreName = `Module-Shop-${coreVersion}-for-NeoForge-1.21.1.jar`;
